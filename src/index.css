@@ -2,6 +2,8 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+/* Small laptops and phones: use it to tighten spacing so a page fits without scrolling. */
+@custom-variant short (@media (max-height: 740px));
 
 /*
  * ODMS palette (see the "ODMS Panel" design page).
@@ -226,13 +228,13 @@
   to { clip-path: inset(0 0 0 0); }
 }
 
-/* ---------- Login hero background ---------- */
+/* ---------- Login page background and hero ---------- */
 .hero-streak {
   animation: hero-streak 3.2s linear infinite;
 }
 @keyframes hero-streak {
-  from { transform: translateX(-120%); }
-  to { transform: translateX(260%); }
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100vw); }
 }
 .hero-float {
   animation: hero-float 6s ease-in-out infinite alternate;
