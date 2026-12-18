@@ -9,14 +9,14 @@ export interface NavItem {
 }
 
 export interface NavGroup {
-  label: string
+  /** Heading shown above the items. Leave empty for top-level items like Dashboard. */
+  label?: string
   items: NavItem[]
 }
 
 /** The sidebar menu. Add a page here and it shows for users who have its permission. */
 export const NAVIGATION: NavGroup[] = [
   {
-    label: "Quick Access",
     items: [{ label: "Dashboard", to: "/", icon: LayoutDashboard }],
   },
 ]
