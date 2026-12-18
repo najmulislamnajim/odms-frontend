@@ -30,16 +30,15 @@ export function AppSidebar({ collapsed = false, onNavigate }: AppSidebarProps) {
       </div>
 
       <nav className={cn("flex-1 space-y-6 overflow-x-hidden overflow-y-auto py-4", collapsed ? "px-2" : "px-3")}>
-        {groups.map((group, index) => (
-          <div key={group.label ?? index}>
-            {group.label &&
-              (collapsed ? (
-                <div className="mx-auto mb-2 h-px w-6 bg-white/15" aria-hidden />
-              ) : (
-                <p className="px-3 pb-2 text-[11px] font-semibold tracking-[0.08em] whitespace-nowrap text-sidebar-foreground/70 uppercase">
-                  {group.label}
-                </p>
-              ))}
+        {groups.map((group) => (
+          <div key={group.label}>
+            {collapsed ? (
+              <div className="mx-auto mb-2 h-px w-6 bg-white/15" aria-hidden />
+            ) : (
+              <p className="px-3 pb-2 text-[11px] font-semibold tracking-[0.08em] whitespace-nowrap text-sidebar-foreground/70 uppercase">
+                {group.label}
+              </p>
+            )}
             <ul className="space-y-0.5">
               {group.items.map((item) => {
                 const link = (
