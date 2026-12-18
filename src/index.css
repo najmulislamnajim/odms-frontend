@@ -9,8 +9,10 @@
  * ODMS palette (see the "ODMS Panel" design page).
  * Names follow shadcn/ui so its components pick them up; extra names
  * (primary-hover, sidebar-hover, success-soft...) are ODMS additions.
+ * `.light` forces the light palette inside one area (the login page) even in dark mode.
  */
-:root {
+:root,
+.light {
   --background: #f5f7fa;
   --foreground: #0f1b2d;
   --card: #ffffff;

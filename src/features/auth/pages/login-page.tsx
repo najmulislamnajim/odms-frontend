@@ -6,7 +6,7 @@ import { LoginHero } from "../components/login-hero"
 
 export function LoginPage() {
   return (
-    <div className="relative isolate grid min-h-svh lg:grid-cols-[1.1fr_1fr]">
+    <div className="light relative isolate grid min-h-svh text-foreground lg:grid-cols-[1.1fr_1fr]">
       <LoginBackground />
       <LoginHero />
 

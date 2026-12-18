@@ -3,6 +3,7 @@ import { useEffect, useState } from "react"
 import { Outlet, useLocation } from "react-router"
 
 import { pageTitle } from "@/app/navigation"
+import { ThemeToggle } from "@/components/theme/theme-toggle"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
@@ -79,6 +80,7 @@ export function AppLayout() {
               <h1 className="truncate text-base leading-tight font-bold sm:text-lg">{title}</h1>
             </div>
             <BdClock />
+            <ThemeToggle />
             <UserMenu />
           </header>
 

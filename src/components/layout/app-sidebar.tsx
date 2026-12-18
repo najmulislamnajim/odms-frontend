@@ -47,16 +47,14 @@ export function AppSidebar({ collapsed = false, onNavigate }: AppSidebarProps) {
                     end
                     onClick={onNavigate}
                     aria-label={collapsed ? item.label : undefined}
-                    className={({ isActive }) =>
-                      cn(
-                        "relative flex h-9 items-center gap-3 rounded-md text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:outline-2 focus-visible:outline-ring",
-                        collapsed ? "justify-center px-0" : "px-3",
-                        isActive
-                          ? "bg-sidebar-accent font-semibold text-sidebar-accent-foreground before:absolute before:top-2 before:bottom-2 before:w-[3px] before:rounded-full before:bg-brand-red"
-                          : "hover:bg-sidebar-hover hover:text-white",
-                        isActive && (collapsed ? "before:-left-2" : "before:-left-3")
-                      )
-                    }
+                    // A plain string, not NavLink's function form: the tooltip trigger (asChild)
+                    // merges className as text. NavLink sets aria-current="page" on the active link.
+                    className={cn(
+                      "relative flex h-9 items-center gap-3 rounded-md text-sm font-medium whitespace-nowrap transition-colors outline-none not-aria-[current=page]:hover:bg-sidebar-hover not-aria-[current=page]:hover:text-white focus-visible:outline-2 focus-visible:outline-ring",
+                      "aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-semibold aria-[current=page]:text-sidebar-accent-foreground",
+                      "aria-[current=page]:before:absolute aria-[current=page]:before:top-2 aria-[current=page]:before:bottom-2 aria-[current=page]:before:w-[3px] aria-[current=page]:before:rounded-full aria-[current=page]:before:bg-brand-red",
+                      collapsed ? "justify-center px-0 aria-[current=page]:before:-left-2" : "px-3 aria-[current=page]:before:-left-3"
+                    )}
                   >
                     <item.icon className="size-[18px] shrink-0" />
                     {!collapsed && item.label}
@@ -81,11 +79,17 @@ export function AppSidebar({ collapsed = false, onNavigate }: AppSidebarProps) {
         ))}
       </nav>
 
-      {!collapsed && (
-        <div className="shrink-0 border-t border-white/10 px-5 py-4 text-xs whitespace-nowrap text-sidebar-foreground/60">
-          ODMS Panel
-        </div>
-      )}
+      <div
+        className={cn(
+          "flex shrink-0 items-center gap-2 border-t border-white/10 py-4 text-xs whitespace-nowrap text-sidebar-foreground/60",
+          collapsed ? "justify-center px-2" : "px-5"
+        )}
+      >
+        {!collapsed && <span>ODMS Panel</span>}
+        <span className="rounded bg-white/10 px-1.5 py-0.5 text-[11px] font-semibold text-sidebar-foreground/80 tabular-nums">
+          v{__APP_VERSION__}
+        </span>
+      </div>
     </div>
   )
 }
