@@ -81,14 +81,20 @@ export function ChangePasswordPage() {
             {changePassword.isPending && <Loader2 className="animate-spin" />}
             Save new password
           </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            className="w-full"
-            onClick={() => logout.mutate(undefined, { onSettled: () => navigate("/login", { replace: true }) })}
-          >
-            Sign out
-          </Button>
+          {mustReset ? (
+            <Button
+              type="button"
+              variant="ghost"
+              className="w-full"
+              onClick={() => logout.mutate(undefined, { onSettled: () => navigate("/login", { replace: true }) })}
+            >
+              Sign out
+            </Button>
+          ) : (
+            <Button type="button" variant="ghost" className="w-full" onClick={() => navigate(-1)}>
+              Cancel
+            </Button>
+          )}
         </form>
       </div>
     </div>
