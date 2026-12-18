@@ -16,13 +16,19 @@ const BAR_TONES = {
   muted: "bg-input",
 }
 
-/** Greeting and date, read once when the page opens. */
+/** Greeting and date in Bangladesh time, read once when the page opens. */
 function readToday() {
   const now = new Date()
-  const h = now.getHours()
+  const h = Number(now.toLocaleString("en-US", { timeZone: "Asia/Dhaka", hour: "numeric", hourCycle: "h23" }))
   return {
     greeting: h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening",
-    date: now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short", year: "numeric" }),
+    date: now.toLocaleDateString("en-GB", {
+      timeZone: "Asia/Dhaka",
+      weekday: "long",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    }),
   }
 }
 
