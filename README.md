@@ -20,6 +20,28 @@ npm run dev            # http://localhost:5173
 
 In dev, the browser calls `/api/...` on the Vite server and Vite forwards it to the backend, so no CORS setup is needed.
 
+## Production
+
+`npm run build` makes static files in `dist/`. `VITE_API_BASE_URL` is baked in at build time.
+The web server must:
+
+- serve `dist/` and send unknown paths to `index.html` (client-side routes like `/login`)
+- forward `/api/` to the FastAPI backend, so the browser stays on one origin and needs no CORS
+
+Apache example (inside the site's `<VirtualHost *:443>`):
+
+```apache
+DocumentRoot /var/www/odms-frontend/dist
+<Directory /var/www/odms-frontend/dist>
+    Require all granted
+    FallbackResource /index.html
+</Directory>
+
+ProxyPreserveHost On
+ProxyPass        /api/ http://127.0.0.1:6001/api/
+ProxyPassReverse /api/ http://127.0.0.1:6001/api/
+```
+
 ## Scripts
 
 - `npm run dev`: dev server

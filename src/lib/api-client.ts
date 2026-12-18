@@ -31,8 +31,7 @@ async function refreshAccessToken(): Promise<string> {
     `${API_BASE_URL}/panel/auth/refresh`,
     { refresh_token: refreshToken }
   )
-  const token = res.data.data?.access_token
-  if (!token) throw new Error("Refresh returned no token")
+  const token = unwrap<{ access_token: string }>(res.data).access_token
   setAccessToken(token)
   return token
 }
@@ -63,13 +62,43 @@ api.interceptors.response.use(
   }
 )
 
-/** Turn any error into the message the backend sent, or a readable fallback. */
+/** Thrown when the server answers, but not with the ApiResponse envelope we expect. */
+export class UnexpectedResponseError extends Error {
+  constructor() {
+    super("The server sent an unexpected response. Please try again later.")
+    this.name = "UnexpectedResponseError"
+  }
+}
+
+/**
+ * Take `data` out of an ApiResponse. If the reply is not our envelope (for example
+ * an HTML page because /api is not routed to the backend), fail with a clear error
+ * instead of crashing later on `undefined`.
+ */
+export function unwrap<T>(body: unknown): T {
+  const envelope = body as ApiResponse<T> | null
+  if (!envelope || typeof envelope !== "object" || envelope.data === null || envelope.data === undefined) {
+    console.error("Unexpected API response:", body)
+    throw new UnexpectedResponseError()
+  }
+  return envelope.data
+}
+
+/**
+ * Turn any error into a message that is safe to show to the user: the backend's own
+ * message, or a plain fallback. Programming errors are logged, never shown.
+ */
 export function getErrorMessage(error: unknown): string {
   if (axios.isAxiosError<ApiResponse<unknown>>(error)) {
     if (!error.response) return "Cannot reach the server. Check your connection."
-    return error.response.data?.message || `Request failed (${error.response.status}).`
+    const message = error.response.data?.message
+    if (typeof message === "string" && message) return message
+    if (error.response.status >= 500) return "The server had a problem. Please try again later."
+    return `Request failed (${error.response.status}).`
   }
-  return error instanceof Error ? error.message : "Something went wrong."
+  if (error instanceof UnexpectedResponseError) return error.message
+  console.error(error)
+  return "Something went wrong. Please try again."
 }
 
 /** HTTP status of an axios error, if any. */
