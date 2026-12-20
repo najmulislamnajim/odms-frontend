@@ -1,11 +1,14 @@
 import { createBrowserRouter, Navigate } from "react-router"
 
 import { AppLayout } from "@/components/layout/app-layout"
-import { GuestOnly, RequireAuth } from "@/features/auth/components/route-guards"
+import { GuestOnly, RequireAuth, RequirePermission } from "@/features/auth/components/route-guards"
 import { ChangePasswordPage } from "@/features/auth/pages/change-password-page"
 import { LoginPage } from "@/features/auth/pages/login-page"
 import { DashboardPage } from "@/features/dashboard/pages/dashboard-page"
 import { ProfilePage } from "@/features/profile/pages/profile-page"
+import { SyncPage } from "@/features/sync/pages/sync-page"
+
+import { PERMISSIONS } from "./permissions"
 
 export const router = createBrowserRouter([
   {
@@ -22,6 +25,11 @@ export const router = createBrowserRouter([
         children: [
           { path: "/", element: <DashboardPage /> },
           { path: "/profile", element: <ProfilePage /> },
+          {
+            element: <RequirePermission permission={PERMISSIONS.SYNC_RUN} />,
+            // One page; its tabs are ?tab=status|logs|customer-rejects|transform-skips.
+            children: [{ path: "/sync", element: <SyncPage /> }],
+          },
         ],
       },
     ],

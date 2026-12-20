@@ -1,4 +1,6 @@
-import { LayoutDashboard, type LucideIcon } from "lucide-react"
+import { LayoutDashboard, RefreshCw, type LucideIcon } from "lucide-react"
+
+import { PERMISSIONS } from "./permissions"
 
 export interface NavItem {
   label: string
@@ -18,6 +20,10 @@ export const NAVIGATION: NavGroup[] = [
   {
     label: "Quick Access",
     items: [{ label: "Dashboard", to: "/", icon: LayoutDashboard }],
+  },
+  {
+    label: "System",
+    items: [{ label: "SAP Sync", to: "/sync", icon: RefreshCw, permission: PERMISSIONS.SYNC_RUN }],
   },
 ]
 
