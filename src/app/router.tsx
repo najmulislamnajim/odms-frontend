@@ -4,6 +4,7 @@ import { AppLayout } from "@/components/layout/app-layout"
 import { GuestOnly, RequireAuth, RequirePermission } from "@/features/auth/components/route-guards"
 import { ChangePasswordPage } from "@/features/auth/pages/change-password-page"
 import { LoginPage } from "@/features/auth/pages/login-page"
+import { BillingRulesPage } from "@/features/billing/pages/billing-rules-page"
 import { DashboardPage } from "@/features/dashboard/pages/dashboard-page"
 import { ProfilePage } from "@/features/profile/pages/profile-page"
 import { SyncPage } from "@/features/sync/pages/sync-page"
@@ -29,6 +30,10 @@ export const router = createBrowserRouter([
             element: <RequirePermission permission={PERMISSIONS.SYNC_RUN} />,
             // One page; its tabs are ?tab=status|logs|customer-rejects|transform-skips.
             children: [{ path: "/sync", element: <SyncPage /> }],
+          },
+          {
+            element: <RequirePermission permission={PERMISSIONS.BILLING_RULE_MANAGE} />,
+            children: [{ path: "/billing-rules", element: <BillingRulesPage /> }],
           },
         ],
       },

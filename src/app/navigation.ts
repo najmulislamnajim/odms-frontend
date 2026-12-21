@@ -1,4 +1,4 @@
-import { LayoutDashboard, RefreshCw, type LucideIcon } from "lucide-react"
+import { LayoutDashboard, ReceiptText, RefreshCw, type LucideIcon } from "lucide-react"
 
 import { PERMISSIONS } from "./permissions"
 
@@ -20,6 +20,17 @@ export const NAVIGATION: NavGroup[] = [
   {
     label: "Quick Access",
     items: [{ label: "Dashboard", to: "/", icon: LayoutDashboard }],
+  },
+  {
+    label: "Settings",
+    items: [
+      {
+        label: "Billing Rules",
+        to: "/billing-rules",
+        icon: ReceiptText,
+        permission: PERMISSIONS.BILLING_RULE_MANAGE,
+      },
+    ],
   },
   {
     label: "System",
