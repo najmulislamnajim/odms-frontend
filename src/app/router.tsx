@@ -7,6 +7,8 @@ import { LoginPage } from "@/features/auth/pages/login-page"
 import { BillingRulesPage } from "@/features/billing/pages/billing-rules-page"
 import { DashboardPage } from "@/features/dashboard/pages/dashboard-page"
 import { ProfilePage } from "@/features/profile/pages/profile-page"
+import { RolesPage } from "@/features/roles/pages/roles-page"
+import { UsersPage } from "@/features/users/pages/users-page"
 import { SyncPage } from "@/features/sync/pages/sync-page"
 
 import { PERMISSIONS } from "./permissions"
@@ -34,6 +36,14 @@ export const router = createBrowserRouter([
           {
             element: <RequirePermission permission={PERMISSIONS.BILLING_RULE_MANAGE} />,
             children: [{ path: "/billing-rules", element: <BillingRulesPage /> }],
+          },
+          {
+            element: <RequirePermission permission={PERMISSIONS.ROLES_MANAGE} />,
+            children: [{ path: "/roles", element: <RolesPage /> }],
+          },
+          {
+            element: <RequirePermission permission={PERMISSIONS.PANEL_USERS_MANAGE} />,
+            children: [{ path: "/users", element: <UsersPage /> }],
           },
         ],
       },

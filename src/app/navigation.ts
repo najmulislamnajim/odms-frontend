@@ -1,4 +1,4 @@
-import { LayoutDashboard, ReceiptText, RefreshCw, type LucideIcon } from "lucide-react"
+import { LayoutDashboard, ReceiptText, RefreshCw, ShieldCheck, UsersRound, type LucideIcon } from "lucide-react"
 
 import { PERMISSIONS } from "./permissions"
 
@@ -20,6 +20,13 @@ export const NAVIGATION: NavGroup[] = [
   {
     label: "Quick Access",
     items: [{ label: "Dashboard", to: "/", icon: LayoutDashboard }],
+  },
+  {
+    label: "Users & Access",
+    items: [
+      { label: "Panel Users", to: "/users", icon: UsersRound, permission: PERMISSIONS.PANEL_USERS_MANAGE },
+      { label: "Roles", to: "/roles", icon: ShieldCheck, permission: PERMISSIONS.ROLES_MANAGE },
+    ],
   },
   {
     label: "Settings",

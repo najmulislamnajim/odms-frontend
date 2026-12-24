@@ -48,6 +48,12 @@ export function formatDateTime(iso: string | null | undefined): string {
   return `${dayMonthFormat.format(date)}, ${timeFormat.format(date)}`
 }
 
+/** Server timestamp -> "20 Dec 2026", the day it was in Bangladesh. */
+export function formatDay(iso: string | null | undefined): string {
+  if (!iso) return "—"
+  return dateFormat.format(new Date(iso))
+}
+
 /** Server timestamp -> "3:05:09 PM" in Bangladesh time. */
 export function formatTime(iso: string | null | undefined): string {
   if (!iso) return "—"
