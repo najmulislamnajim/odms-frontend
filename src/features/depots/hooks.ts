@@ -60,3 +60,13 @@ export function useUpdateDepot() {
     onSuccess: invalidate,
   })
 }
+
+/** Applies the photo change of a saved depot form. Lists reload once it is done. */
+export function useSaveDepotImage() {
+  const invalidate = useInvalidateAfterChange()
+  return useMutation({
+    mutationFn: ({ depotCode, blob }: { depotCode: string; blob: Blob | null }) =>
+      blob ? depotsApi.uploadDepotImage(depotCode, blob) : depotsApi.removeDepotImage(depotCode),
+    onSettled: invalidate,
+  })
+}

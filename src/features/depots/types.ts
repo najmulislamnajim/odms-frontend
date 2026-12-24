@@ -15,6 +15,8 @@ export interface DepotRecord {
   da_count: number
   /** Active routes in this depot. A depot with any cannot be switched off. */
   route_count: number
+  /** Photo address under /api (a new name after every upload), or null when there is none. */
+  image_url: string | null
   created_at: string
   updated_at: string
 }

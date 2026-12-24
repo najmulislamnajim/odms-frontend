@@ -30,6 +30,16 @@ const FIELDS: LogFieldConfigs = {
   latitude: { label: "Latitude", format: coordinate },
   longitude: { label: "Longitude", format: coordinate },
   active: { label: "Status", format: (v) => (v ? "Active" : "Inactive") },
+  photo: { label: "Photo" },
+}
+
+/** The stored photo file names mean nothing to an admin: show "Added", "Changed" or "Removed" instead. */
+function readableChanges(changes: Record<string, unknown>): Record<string, unknown> {
+  const image = changes.image_path as { old: unknown; new: unknown } | undefined
+  if (!image || typeof image !== "object") return changes
+  const { image_path: _path, ...rest } = changes
+  const what = image.old === null ? "Added" : image.new === null ? "Removed" : "Changed"
+  return { ...rest, photo: { old: null, new: what } }
 }
 
 /** Filters in the URL (?tab=history&depot_code=RD28&action=updated). No dates = all time. */
@@ -83,7 +93,7 @@ export function DepotHistoryCard() {
     },
     {
       header: "What changed",
-      cell: (log) => <LogChanges changes={log.changes} fields={FIELDS} mode={log.action === "created" ? "created" : "changed"} />,
+      cell: (log) => <LogChanges changes={readableChanges(log.changes)} fields={FIELDS} mode={log.action === "created" ? "created" : "changed"} />,
     },
     {
       header: "By",

@@ -38,3 +38,17 @@ export async function exportDepots(filters: Omit<DepotFilters, "page" | "page_si
   const res = await api.get(`${BASE}/export`, { params: filters })
   return unwrap<DepotRecord[]>(res.data)
 }
+
+/** Uploads (or replaces) the depot photo. Returns the depot with its new image_url. */
+export async function uploadDepotImage(depotCode: string, image: Blob) {
+  const form = new FormData()
+  form.append("file", image, `${depotCode}.jpg`)
+  // The client sends JSON by default; this header keeps the form as a file upload (the browser adds the boundary).
+  const res = await api.post(`${BASE}/${encodeURIComponent(depotCode)}/image`, form, { headers: { "Content-Type": "multipart/form-data" } })
+  return unwrap<DepotRecord>(res.data)
+}
+
+export async function removeDepotImage(depotCode: string) {
+  const res = await api.delete(`${BASE}/${encodeURIComponent(depotCode)}/image`)
+  return unwrap<DepotRecord>(res.data)
+}

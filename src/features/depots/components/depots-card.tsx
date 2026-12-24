@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router"
 import { ActiveBadge } from "@/components/common/active-badge"
 import { DataTable, type Column } from "@/components/common/data-table"
 import { ExportButton } from "@/components/common/export-button"
+import { ImageViewer } from "@/components/common/image-viewer"
 import { FilterField } from "@/components/common/filter-field"
 import { PaginationBar } from "@/components/common/pagination-bar"
 import { Button } from "@/components/ui/button"
@@ -72,6 +73,7 @@ export function DepotsCard() {
 
   const [form, setForm] = useState<{ open: boolean; depot: DepotRecord | null }>({ open: false, depot: null })
   const [statusAction, setStatusAction] = useState<DepotStatusAction | null>(null)
+  const [viewing, setViewing] = useState<DepotRecord | null>(null)
 
   const columns: Column<DepotRecord>[] = [
     {
@@ -124,6 +126,22 @@ export function DepotsCard() {
         ) : (
           <span className="text-xs text-muted-foreground">Not set</span>
         ),
+    },
+    {
+      header: "Photo",
+      className: "w-20",
+      cell: (depot) =>
+        depot.image_url ? (
+          <button
+            type="button"
+            onClick={() => setViewing(depot)}
+            className={cn("block size-10 cursor-zoom-in overflow-hidden rounded-lg border bg-muted", !depot.active && "opacity-60")}
+            aria-label={`Show the photo of ${depot.depot_name}`}
+            title="Show the photo"
+          >
+            <img src={depot.image_url} alt="" loading="lazy" className="size-full object-cover" />
+          </button>
+        ) : null,
     },
     {
       header: "DAs",
@@ -290,6 +308,7 @@ export function DepotsCard() {
         onPageSizeChange={(size) => update({ page_size: size })}
       />
 
+      <ImageViewer src={viewing?.image_url ?? null} title={viewing ? `${viewing.depot_name} (${viewing.depot_code})` : ""} onClose={() => setViewing(null)} />
       <DepotFormSheet open={form.open} onOpenChange={(open) => setForm((f) => ({ ...f, open }))} depot={form.depot} />
       <DepotStatusDialog action={statusAction} onClose={() => setStatusAction(null)} />
     </section>

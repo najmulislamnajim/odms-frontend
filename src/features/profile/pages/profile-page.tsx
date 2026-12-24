@@ -28,7 +28,7 @@ export function ProfilePage() {
     <div className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6 lg:p-8">
       {/* Identity card with a navy band, like the sidebar. */}
       <section className="overflow-hidden rounded-xl border bg-card shadow-sm">
-        <div className="relative h-24 bg-sidebar">
+        <div className="relative h-24 bg-brand-navy dark:bg-sidebar">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_20%,rgba(232,12,75,0.35),transparent_45%)]" />
         </div>
         <div className="relative px-6 pb-6">

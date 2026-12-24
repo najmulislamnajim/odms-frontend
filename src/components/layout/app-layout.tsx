@@ -41,7 +41,7 @@ export function AppLayout() {
 
         {/* Slide-in sidebar on small screens. */}
         <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-          <SheetContent side="left" className="w-72 border-0 p-0 [&>button]:text-white">
+          <SheetContent side="left" className="w-72 border-0 p-0 [&>button]:text-sidebar-foreground">
             <SheetTitle className="sr-only">Menu</SheetTitle>
             <SheetDescription className="sr-only">Main navigation</SheetDescription>
             <AppSidebar onNavigate={() => setMobileOpen(false)} />

@@ -3,7 +3,7 @@ const STREAKS = [12, 28, 44, 62, 80]
 /** One backdrop for the whole login page: navy, a faint map grid and speed streaks like the logo. */
 export function LoginBackground() {
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden bg-sidebar">
+    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden bg-brand-navy">
       <svg className="absolute inset-0 size-full opacity-[0.07]">
         <defs>
           <pattern id="login-grid" width="32" height="32" patternUnits="userSpaceOnUse">

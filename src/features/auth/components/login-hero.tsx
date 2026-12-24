@@ -25,7 +25,7 @@ export function LoginHero() {
 
   return (
     <div className="hidden flex-col justify-between gap-6 p-12 text-white lg:flex xl:p-16 short:gap-4 short:p-8">
-      <div className="fade-up flex items-center gap-3 text-sm font-semibold tracking-wide text-sidebar-foreground">
+      <div className="fade-up flex items-center gap-3 text-sm font-semibold tracking-wide text-brand-navy-foreground">
         <span className="inline-block size-2 rounded-full bg-brand-red" />
         ODMS Panel
       </div>
@@ -85,7 +85,7 @@ export function LoginHero() {
           {FEATURES.map(({ icon: Icon, text }, i) => (
             <li
               key={text}
-              className="fade-up flex items-center gap-3 text-[15px] text-sidebar-foreground"
+              className="fade-up flex items-center gap-3 text-[15px] text-brand-navy-foreground"
               style={{ animationDelay: `${0.3 + i * 0.1}s` }}
             >
               <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-white/10">

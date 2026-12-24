@@ -10,13 +10,15 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Switch } from "@/components/ui/switch"
-import { EMAIL_MAX } from "@/features/users/constants"
+import { useMe } from "@/features/auth/hooks"
+import { EMAIL_MAX, SYSTEM_ROLE_CODE } from "@/features/users/constants"
 import { getErrorMessage } from "@/lib/api-client"
 
 import { DEPOT_CODE_MAX, DEPOT_NAME_MAX, deactivateBlockReason, mapUrl } from "../constants"
-import { useCreateDepot, useUpdateDepot } from "../hooks"
+import { useCreateDepot, useSaveDepotImage, useUpdateDepot } from "../hooks"
 import { depotFormSchema, type DepotFormValues } from "../schemas"
 import type { DepotRecord, DepotUpdateInput } from "../types"
+import { DepotImageField, type ImageChange } from "./depot-image-field"
 
 interface DepotFormSheetProps {
   open: boolean
@@ -53,7 +55,12 @@ function DepotForm({ depot, onDone }: { depot?: DepotRecord | null; onDone: () =
   const isNew = !depot
   const createDepot = useCreateDepot()
   const updateDepot = useUpdateDepot()
-  const saving = createDepot.isPending || updateDepot.isPending
+  const saveImage = useSaveDepotImage()
+  const saving = createDepot.isPending || updateDepot.isPending || saveImage.isPending
+  const [image, setImage] = useState<ImageChange>({ kind: "keep" })
+  // For now only the system admin changes depot photos (user's call); others just see them in the list.
+  const { data: me } = useMe()
+  const canEditPhoto = me?.role_code === SYSTEM_ROLE_CODE
   const [serverError, setServerError] = useState<string | null>(null)
 
   const schema = useMemo(() => depotFormSchema(isNew), [isNew])
@@ -97,10 +104,20 @@ function DepotForm({ depot, onDone }: { depot?: DepotRecord | null; onDone: () =
       active: values.active,
     }
     const options = {
-      onSuccess: (saved: DepotRecord) => {
+      onSuccess: async (saved: DepotRecord) => {
         toast.success(isNew ? `Depot ${saved.depot_code} added` : `Depot ${saved.depot_code} updated`, {
           description: isNew ? `Its panel login ${saved.depot_code} is ready; it must change the first password at sign-in.` : undefined,
         })
+        // The photo goes after the depot is saved (a new depot needs to exist first).
+        if (image.kind !== "keep") {
+          try {
+            await saveImage.mutateAsync({ depotCode: saved.depot_code, blob: image.kind === "new" ? image.blob : null })
+          } catch (error) {
+            toast.error(image.kind === "new" ? "The photo was not uploaded" : "The photo was not removed", {
+              description: `${getErrorMessage(error)}. The other details are saved: edit the depot to try again.`,
+            })
+          }
+        }
         onDone()
       },
       // 409 code taken or depot still in use, 403 not an all-depot role: the backend message says it plainly.
@@ -113,6 +130,12 @@ function DepotForm({ depot, onDone }: { depot?: DepotRecord | null; onDone: () =
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-1 flex-col" noValidate>
       <div className="flex-1 space-y-7 overflow-y-auto px-6 py-6">
+        {canEditPhoto && (
+          <FormSection title="Photo">
+            <DepotImageField currentUrl={depot?.image_url ?? null} value={image} onChange={setImage} disabled={saving} />
+          </FormSection>
+        )}
+
         <FormSection title="Details">
           <div className="grid gap-5 sm:grid-cols-2">
             {isNew && (
