@@ -39,6 +39,7 @@ export function RouteUploadSheet({ open, onOpenChange }: { open: boolean; onOpen
       noun={{ one: "route", many: "routes" }}
       columns={COLUMNS}
       fieldLabels={FIELD_LABELS}
+      patternHelp={{ route_code: "Use only letters A-Z and digits 0-9, no spaces or dashes" }}
       downloadTemplate={() => downloadRouteTemplate(depots.data ?? [])}
       readFile={readRouteFile}
       runImport={runImport}

@@ -58,6 +58,7 @@ export function DaUploadSheet({ open, onOpenChange }: { open: boolean; onOpenCha
       noun={{ one: "DA", many: "DAs" }}
       columns={COLUMNS}
       fieldLabels={FIELD_LABELS}
+      patternHelp={{ da_code: "Use digits only, not starting with 0", mobile_no: "Use 6 to 15 digits; a + is allowed at the start" }}
       downloadTemplate={() => downloadDaTemplate(depots.data ?? [])}
       readFile={readDaFile}
       runImport={(rows, dryRun) => runImport(rows, dryRun, password || undefined)}

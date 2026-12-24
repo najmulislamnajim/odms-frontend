@@ -11,7 +11,7 @@ const yesNo = (v: boolean) => (v ? "Yes" : "No")
 const COLUMNS: ExcelColumn<DaRecord>[] = [
   { header: "DA code", value: (d) => d.da_code },
   { header: "Name", width: 26, value: (d) => d.da_name },
-  { header: "Mobile", width: 16, value: (d) => d.mobile_no },
+  { header: "Mobile", width: 16, text: true, value: (d) => d.mobile_no },
   { header: "User type", width: 20, value: (d) => d.user_type },
   { header: "Designation", width: 16, value: (d) => d.designation },
   { header: "Depot code", value: (d) => d.depot_code },
@@ -43,7 +43,7 @@ export async function exportDasToExcel(filters: DaFilters): Promise<number> {
 const TEMPLATE: ExcelColumn<Record<string, string>>[] = [
   { header: "DA code", value: (r) => r.da_code },
   { header: "Name", width: 26, value: (r) => r.da_name },
-  { header: "Mobile", width: 16, value: (r) => r.mobile_no },
+  { header: "Mobile", width: 16, text: true, value: (r) => r.mobile_no },
   { header: "User type", width: 20, value: (r) => r.user_type },
   { header: "Designation", width: 16, value: (r) => r.designation },
   { header: "Depot code", value: (r) => r.depot_code },
@@ -83,6 +83,15 @@ export async function downloadDaTemplate(depots: DaDepotOption[]) {
   )
 }
 
+/**
+ * A mobile typed into a number cell loses its leading 0 (01812345678 -> 1812345678).
+ * A 10-digit Bangladesh number that starts with 1 gets the 0 back.
+ */
+function fixMobile(text: string): string {
+  const v = text.replace(/\s+/g, "")
+  return /^1[3-9][0-9]{8}$/.test(v) ? `0${v}` : v
+}
+
 /** Reads an upload file into rows for POST /das/import, with problems found before sending. */
 export async function readDaFile(file: File): Promise<{
   rows: DaImportRow[]
@@ -114,7 +123,7 @@ export async function readDaFile(file: File): Promise<{
       row_number: rowNumber,
       da_code: cells.da_code ?? "",
       da_name: cells.da_name ?? "",
-      mobile_no: cells.mobile_no ?? "",
+      mobile_no: fixMobile(cells.mobile_no ?? ""),
       // Empty optional cells are left out, so they do not wipe what the DA already has.
       ...(cells.user_type ? { user_type: cells.user_type } : {}),
       ...(cells.designation ? { designation: cells.designation } : {}),

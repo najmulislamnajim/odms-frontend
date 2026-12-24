@@ -51,6 +51,8 @@ interface BulkUploadSheetProps<R extends { row_number: number }> {
   summarize: (row: R) => RowSummary
   /** Extra settings above the file box, e.g. the first password for new DAs. */
   options?: ReactNode
+  /** Field -> plain words for a format rule the backend reports as a pattern, e.g. route_code. */
+  patternHelp?: Record<string, string>
   /** Why a file cannot be checked yet (e.g. a bad password above); disables the file box. */
   blocked?: string | null
   /** One line under the counts on the preview, e.g. what new DAs get as password. */
@@ -91,6 +93,7 @@ function UploadFlow<R extends { row_number: number }>({
   noun,
   columns,
   fieldLabels,
+  patternHelp,
   downloadTemplate,
   readFile,
   runImport,
@@ -209,6 +212,7 @@ function UploadFlow<R extends { row_number: number }>({
         checked={checked}
         noun={noun}
         fieldLabels={fieldLabels}
+        patternHelp={patternHelp}
         summarize={summarize}
         previewNote={previewNote}
         error={error}
@@ -298,6 +302,16 @@ interface PreviewRow {
   changes: string[]
 }
 
+/** Backend validation texts ("String should match pattern '^[A-Z0-9]+$'") in plain words. */
+function plainMessage(message: string, patternText?: string): string {
+  if (/should match pattern/i.test(message)) return patternText ?? "Has characters that are not allowed"
+  const most = message.match(/should have at most (\d+) characters?/i)
+  if (most) return `At most ${most[1]} characters`
+  const least = message.match(/should have at least (\d+) characters?/i)
+  if (least) return least[1] === "1" ? "Must not be empty" : `At least ${least[1]} characters`
+  return message
+}
+
 function showValue(v: unknown): string {
   if (v === null || v === undefined || v === "") return "empty"
   if (typeof v === "boolean") return v ? "Active" : "Inactive"
@@ -308,6 +322,7 @@ function Preview<R extends { row_number: number }>({
   checked,
   noun,
   fieldLabels,
+  patternHelp,
   summarize,
   previewNote,
   error,
@@ -318,6 +333,7 @@ function Preview<R extends { row_number: number }>({
   checked: Checked<R>
   noun: { one: string; many: string }
   fieldLabels: Record<string, string>
+  patternHelp?: Record<string, string>
   summarize: (row: R) => RowSummary
   previewNote?: (result: ImportResult) => ReactNode
   error: string | null
@@ -352,7 +368,8 @@ function Preview<R extends { row_number: number }>({
     line.status = "error"
     const fieldName = "field" in e && typeof e.field === "string" ? e.field : null
     const field = fieldName ? (fieldLabels[fieldName] ?? fieldName) : null
-    line.messages.push(field ? `${field}: ${e.message}` : e.message)
+    const message = plainMessage(e.message, fieldName ? patternHelp?.[fieldName] : undefined)
+    line.messages.push(field ? `${field}: ${message}` : message)
     byRow.set(e.row_number, line)
   }
   const all = [...byRow.values()].sort((a, b) => a.row - b.row)

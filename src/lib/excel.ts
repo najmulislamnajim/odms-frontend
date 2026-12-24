@@ -7,6 +7,8 @@ export interface ExcelColumn<T> {
   header: string
   /** Column width in characters. */
   width?: number
+  /** Keep the cells as text, so Excel does not drop a leading 0 (mobile numbers, codes). */
+  text?: boolean
   value: (row: T) => string | number | boolean | null | undefined
 }
 
@@ -60,6 +62,7 @@ export async function downloadExcel<T>(
     ws.columns = sheet.columns.map((c) => ({
       header: c.header,
       width: c.width ?? Math.max(12, c.header.length + 2),
+      ...(c.text ? { style: { numFmt: "@" } } : {}),
     }))
     ws.getRow(1).font = { bold: true }
     for (const row of sheet.rows) ws.addRow(sheet.columns.map((c) => c.value(row) ?? null))

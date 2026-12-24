@@ -7,7 +7,7 @@ import type { DepotFilters, DepotRecord } from "./types"
 const COLUMNS: ExcelColumn<DepotRecord>[] = [
   { header: "Depot code", value: (d) => d.depot_code },
   { header: "Depot name", width: 28, value: (d) => d.depot_name },
-  { header: "Mobile", width: 16, value: (d) => d.mobile_no },
+  { header: "Mobile", width: 16, text: true, value: (d) => d.mobile_no },
   { header: "Email", width: 28, value: (d) => d.email },
   { header: "Latitude", value: (d) => d.latitude },
   { header: "Longitude", value: (d) => d.longitude },
