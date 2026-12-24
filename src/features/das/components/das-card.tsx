@@ -1,8 +1,9 @@
-import { History, KeyRound, Lock, LockOpen, MoreHorizontal, Pencil, Plus, RotateCcw, Search, UserCheck, UserX } from "lucide-react"
+import { FileUp, History, KeyRound, Lock, LockOpen, MoreHorizontal, Pencil, Plus, RotateCcw, Search, UserCheck, UserX } from "lucide-react"
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router"
 
 import { DataTable, type Column } from "@/components/common/data-table"
+import { ExportButton } from "@/components/common/export-button"
 import { FilterField } from "@/components/common/filter-field"
 import { PaginationBar } from "@/components/common/pagination-bar"
 import { Button } from "@/components/ui/button"
@@ -25,11 +26,13 @@ import { cn } from "@/lib/utils"
 
 import { DEFAULT_PAGE_SIZE, PAGE_SIZES } from "../constants"
 import { dasHistoryHref } from "../das-tabs"
+import { exportDasToExcel } from "../excel"
 import { useDaDepotOptions, useDas } from "../hooks"
 import type { DaFilters, DaRecord } from "../types"
 import { DaActionDialog, type DaAction } from "./da-account-dialogs"
 import { DaFormSheet } from "./da-form-sheet"
 import { DaStatus } from "./da-status"
+import { DaUploadSheet } from "./da-upload-sheet"
 
 /** Filters in the URL (?search=karim&depot_code=DN01&status=active&page=2). */
 function useDaListParams() {
@@ -62,6 +65,7 @@ export function DasCard() {
   }, [debouncedSearch])
 
   const [form, setForm] = useState<{ open: boolean; da: DaRecord | null }>({ open: false, da: null })
+  const [uploadOpen, setUploadOpen] = useState(false)
   const [action, setAction] = useState<DaAction | null>(null)
 
   const columns: Column<DaRecord>[] = [
@@ -123,9 +127,15 @@ export function DasCard() {
           <h2 className="text-base font-semibold">DAs</h2>
           <p className="mt-1 text-sm text-muted-foreground">Delivery assistants of your depots. Each signs in to the DA app with their DA code.</p>
         </div>
-        <Button onClick={() => setForm({ open: true, da: null })}>
-          <Plus className="size-4" /> New DA
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <ExportButton onExport={() => exportDasToExcel(filters)} />
+          <Button variant="outline" onClick={() => setUploadOpen(true)}>
+            <FileUp className="size-4" /> Upload
+          </Button>
+          <Button onClick={() => setForm({ open: true, da: null })}>
+            <Plus className="size-4" /> New DA
+          </Button>
+        </div>
       </div>
 
       <div className="flex flex-wrap items-end gap-3 px-5 pb-4">
@@ -186,6 +196,7 @@ export function DasCard() {
         onPageSizeChange={(size) => update({ page_size: size })}
       />
 
+      <DaUploadSheet open={uploadOpen} onOpenChange={setUploadOpen} />
       <DaFormSheet open={form.open} onOpenChange={(open) => setForm((f) => ({ ...f, open }))} da={form.da} defaultDepot={pickedDepot} />
       <DaActionDialog action={action} onClose={() => setAction(null)} />
     </section>

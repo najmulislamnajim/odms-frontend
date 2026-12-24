@@ -1,8 +1,9 @@
-import { ArrowRightLeft, CheckCircle2, History, MoreHorizontal, Pencil, Plus, RotateCcw, Route as RouteIcon, Search, XCircle } from "lucide-react"
+import { ArrowRightLeft, CheckCircle2, FileUp, History, MoreHorizontal, Pencil, Plus, RotateCcw, Route as RouteIcon, Search, XCircle } from "lucide-react"
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router"
 
 import { ActiveBadge } from "@/components/common/active-badge"
+import { ExportButton } from "@/components/common/export-button"
 import { DataTable, type Column } from "@/components/common/data-table"
 import { FilterField } from "@/components/common/filter-field"
 import { PaginationBar } from "@/components/common/pagination-bar"
@@ -24,12 +25,14 @@ import { useUrlFilters } from "@/lib/use-url-filters"
 import { cn } from "@/lib/utils"
 
 import { DEFAULT_PAGE_SIZE, PAGE_SIZES } from "../constants"
+import { exportRoutesToExcel } from "../excel"
 import { useRouteDepotOptions, useRoutes } from "../hooks"
 import { routesHistoryHref } from "../routes-tabs"
 import type { RouteFilters, RouteRecord } from "../types"
 import { RouteFormSheet } from "./route-form-sheet"
 import { RouteStatusDialog, type RouteStatusAction } from "./route-status-dialog"
 import { RouteTransferSheet } from "./route-transfer-sheet"
+import { RouteUploadSheet } from "./route-upload-sheet"
 
 /** Filters in the URL (?search=400&depot_code=DN01&status=active&page=2). */
 function useRouteListParams() {
@@ -64,6 +67,7 @@ export function RoutesCard() {
   const [form, setForm] = useState<{ open: boolean; route: RouteRecord | null }>({ open: false, route: null })
   const [statusAction, setStatusAction] = useState<RouteStatusAction | null>(null)
   const [transferOpen, setTransferOpen] = useState(false)
+  const [uploadOpen, setUploadOpen] = useState(false)
 
   const columns: Column<RouteRecord>[] = [
     {
@@ -162,6 +166,10 @@ export function RoutesCard() {
           <p className="mt-1 text-sm text-muted-foreground">Delivery routes of your depots. Move a route to another depot by editing it.</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <ExportButton onExport={() => exportRoutesToExcel(filters)} />
+          <Button variant="outline" onClick={() => setUploadOpen(true)}>
+            <FileUp className="size-4" /> Upload
+          </Button>
           <Button variant="outline" onClick={() => setTransferOpen(true)}>
             <ArrowRightLeft className="size-4" /> Transfer routes
           </Button>
@@ -236,6 +244,7 @@ export function RoutesCard() {
         defaultDepot={pickedDepot}
       />
       <RouteStatusDialog action={statusAction} onClose={() => setStatusAction(null)} />
+      <RouteUploadSheet open={uploadOpen} onOpenChange={setUploadOpen} />
       <RouteTransferSheet open={transferOpen} onOpenChange={setTransferOpen} defaultFrom={pickedDepot} />
     </section>
   )

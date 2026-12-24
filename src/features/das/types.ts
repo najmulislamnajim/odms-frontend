@@ -81,3 +81,16 @@ export interface DaLogFilters {
   page: number
   page_size: number
 }
+
+/** One upload row for POST /panel/das/import. row_number is the Excel row, echoed back. */
+export interface DaImportRow {
+  row_number: number
+  da_code: string
+  da_name: string
+  mobile_no: string
+  user_type?: string
+  designation?: string
+  depot_code: string
+  /** Left out when the file has no Status: an existing DA keeps their own. */
+  active?: boolean
+}

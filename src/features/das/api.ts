@@ -1,6 +1,7 @@
 import { api, unwrap, unwrapPage } from "@/lib/api-client"
+import { postImport } from "@/lib/bulk-import"
 
-import type { DaCreateInput, DaDepotOption, DaFilters, DaLog, DaLogFilters, DaRecord, DaUpdateInput } from "./types"
+import type { DaCreateInput, DaDepotOption, DaFilters, DaImportRow, DaLog, DaLogFilters, DaRecord, DaUpdateInput } from "./types"
 
 // Raw HTTP calls for /panel/das. Components use the hooks in hooks.ts, not these.
 // Every call only sees DAs of the signed-in user's own depots.
@@ -50,4 +51,18 @@ export async function listDaLogs(filters: DaLogFilters) {
 export async function listDaDepotOptions() {
   const res = await api.get(`${BASE}/depot-options`)
   return unwrap<DaDepotOption[]>(res.data)
+}
+
+/** Every row matching the list filters (no paging, up to 20,000), for the Excel export. */
+export async function exportDas(filters: Omit<DaFilters, "page" | "page_size">) {
+  const res = await api.get(`${BASE}/export`, { params: filters })
+  return unwrap<DaRecord[]>(res.data)
+}
+
+/**
+ * Checks (dry_run) or saves the rows of an uploaded Excel file. New codes are added, existing ones
+ * updated. initial_password goes to new DAs only; without it they are added with no password.
+ */
+export function importDas(rows: DaImportRow[], dryRun: boolean, initialPassword?: string) {
+  return postImport(`${BASE}/import`, { rows, dry_run: dryRun, ...(initialPassword ? { initial_password: initialPassword } : {}) })
 }

@@ -70,3 +70,14 @@ export interface RouteTransferInput {
   to_depot_code: string
   route_codes: string[]
 }
+
+/** One upload row for POST /panel/routes/import. row_number is the Excel row, echoed back. */
+export interface RouteImportRow {
+  row_number: number
+  route_code: string
+  route_name: string
+  depot_code: string
+  /** Left out when the file has no Status: an existing route keeps its own. */
+  active?: boolean
+}
+

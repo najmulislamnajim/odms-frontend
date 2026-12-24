@@ -3,7 +3,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { depotKeys } from "@/features/depots/hooks"
 
 import * as dasApi from "./api"
-import type { DaCreateInput, DaFilters, DaLogFilters, DaUpdateInput } from "./types"
+import type { DaImportRow, DaCreateInput, DaFilters, DaLogFilters, DaUpdateInput } from "./types"
 
 export const daKeys = {
   all: ["das"] as const,
@@ -75,4 +75,17 @@ export function useResetDaPassword() {
     mutationFn: ({ daCode, password }: { daCode: string; password: string }) => dasApi.resetDaPassword(daCode, password),
     onSuccess: invalidate,
   })
+}
+
+/**
+ * Runs the Excel upload: a dry run only checks, a real run saves. Lists reload after a save
+ * (a saved upload has no errors, else nothing was written).
+ */
+export function useImportDas() {
+  const invalidate = useInvalidateAfterChange()
+  return async (rows: DaImportRow[], dryRun: boolean, initialPassword?: string) => {
+    const result = await dasApi.importDas(rows, dryRun, initialPassword)
+    if (!dryRun && !result.errors.length) await invalidate()
+    return result
+  }
 }

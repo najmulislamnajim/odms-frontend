@@ -1,9 +1,11 @@
 import { api, unwrap, unwrapPage } from "@/lib/api-client"
+import { postImport } from "@/lib/bulk-import"
 
 import type {
   RouteCreateInput,
   RouteDepotOption,
   RouteFilters,
+  RouteImportRow,
   RouteLog,
   RouteLogFilters,
   RouteRecord,
@@ -65,4 +67,15 @@ export async function listRouteLogs(filters: RouteLogFilters) {
 export async function listRouteDepotOptions() {
   const res = await api.get(`${BASE}/depot-options`)
   return unwrap<RouteDepotOption[]>(res.data)
+}
+
+/** Every row matching the list filters (no paging, up to 20,000), for the Excel export. */
+export async function exportRoutes(filters: Omit<RouteFilters, "page" | "page_size">) {
+  const res = await api.get(`${BASE}/export`, { params: filters })
+  return unwrap<RouteRecord[]>(res.data)
+}
+
+/** Checks (dry_run) or saves the rows of an uploaded Excel file. New codes are added, existing ones updated. */
+export function importRoutes(rows: RouteImportRow[], dryRun: boolean) {
+  return postImport(`${BASE}/import`, { rows, dry_run: dryRun })
 }

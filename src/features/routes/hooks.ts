@@ -3,7 +3,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { depotKeys } from "@/features/depots/hooks"
 
 import * as routesApi from "./api"
-import type { RouteCreateInput, RouteFilters, RouteLogFilters, RouteTransferInput, RouteUpdateInput } from "./types"
+import type { RouteImportRow, RouteCreateInput, RouteFilters, RouteLogFilters, RouteTransferInput, RouteUpdateInput } from "./types"
 
 export const routeKeys = {
   all: ["routes"] as const,
@@ -84,4 +84,17 @@ export function useTransferRoutes() {
     // A refusal often means someone else moved a route meanwhile: reload, so the picker drops it.
     onError: () => queryClient.invalidateQueries({ queryKey: routeKeys.lists }),
   })
+}
+
+/**
+ * Runs the Excel upload: a dry run only checks, a real run saves. Lists reload after a save
+ * (a saved upload has no errors, else nothing was written).
+ */
+export function useImportRoutes() {
+  const invalidate = useInvalidateAfterChange()
+  return async (rows: RouteImportRow[], dryRun: boolean) => {
+    const result = await routesApi.importRoutes(rows, dryRun)
+    if (!dryRun && !result.errors.length) await invalidate()
+    return result
+  }
 }

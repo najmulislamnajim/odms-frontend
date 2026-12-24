@@ -32,3 +32,9 @@ export async function listDepotLogs(filters: DepotLogFilters) {
   const res = await api.get(`${BASE}/logs`, { params: filters })
   return unwrapPage<DepotLog>(res.data)
 }
+
+/** Every row matching the list filters (no paging, up to 20,000), for the Excel export. */
+export async function exportDepots(filters: Omit<DepotFilters, "page" | "page_size">) {
+  const res = await api.get(`${BASE}/export`, { params: filters })
+  return unwrap<DepotRecord[]>(res.data)
+}

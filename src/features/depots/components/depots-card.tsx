@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router"
 
 import { ActiveBadge } from "@/components/common/active-badge"
 import { DataTable, type Column } from "@/components/common/data-table"
+import { ExportButton } from "@/components/common/export-button"
 import { FilterField } from "@/components/common/filter-field"
 import { PaginationBar } from "@/components/common/pagination-bar"
 import { Button } from "@/components/ui/button"
@@ -29,6 +30,7 @@ import { cn } from "@/lib/utils"
 
 import { DEFAULT_PAGE_SIZE, mapUrl, PAGE_SIZES } from "../constants"
 import { depotsHistoryHref } from "../depots-tabs"
+import { exportDepotsToExcel } from "../excel"
 import { useDepots } from "../hooks"
 import type { DepotFilters, DepotRecord } from "../types"
 import { DepotFormSheet } from "./depot-form-sheet"
@@ -226,17 +228,20 @@ export function DepotsCard() {
               : "Your depots, with their active DAs and routes. Each depot also has its own panel login."}
           </p>
         </div>
-        {canAdd ? (
-          addButton
-        ) : (
-          <Tooltip>
-            {/* A disabled button gets no hover, so the tooltip sits on a wrapper. */}
-            <TooltipTrigger asChild>
-              <span tabIndex={0}>{addButton}</span>
-            </TooltipTrigger>
-            <TooltipContent className="max-w-60">Only a role that sees every depot can add a depot.</TooltipContent>
-          </Tooltip>
-        )}
+        <div className="flex flex-wrap gap-2">
+          <ExportButton onExport={() => exportDepotsToExcel(filters)} />
+          {canAdd ? (
+            addButton
+          ) : (
+            <Tooltip>
+              {/* A disabled button gets no hover, so the tooltip sits on a wrapper. */}
+              <TooltipTrigger asChild>
+                <span tabIndex={0}>{addButton}</span>
+              </TooltipTrigger>
+              <TooltipContent className="max-w-60">Only a role that sees every depot can add a depot.</TooltipContent>
+            </Tooltip>
+          )}
+        </div>
       </div>
 
       <div className="flex flex-wrap items-end gap-3 px-5 pb-4">
