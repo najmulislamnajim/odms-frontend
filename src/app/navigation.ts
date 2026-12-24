@@ -1,4 +1,4 @@
-import { LayoutDashboard, ReceiptText, RefreshCw, ShieldCheck, UsersRound, type LucideIcon } from "lucide-react"
+import { Building2, LayoutDashboard, Route, Truck, ReceiptText, RefreshCw, ShieldCheck, UsersRound, type LucideIcon } from "lucide-react"
 
 import { PERMISSIONS } from "./permissions"
 
@@ -20,6 +20,14 @@ export const NAVIGATION: NavGroup[] = [
   {
     label: "Quick Access",
     items: [{ label: "Dashboard", to: "/", icon: LayoutDashboard }],
+  },
+  {
+    label: "Management",
+    items: [
+      { label: "Depots", to: "/depots", icon: Building2, permission: PERMISSIONS.DEPOT_MANAGE },
+      { label: "Routes", to: "/routes", icon: Route, permission: PERMISSIONS.ROUTE_MANAGE },
+      { label: "DAs", to: "/das", icon: Truck, permission: PERMISSIONS.DA_MANAGE },
+    ],
   },
   {
     label: "Users & Access",

@@ -5,8 +5,11 @@ import { GuestOnly, RequireAuth, RequirePermission } from "@/features/auth/compo
 import { ChangePasswordPage } from "@/features/auth/pages/change-password-page"
 import { LoginPage } from "@/features/auth/pages/login-page"
 import { BillingRulesPage } from "@/features/billing/pages/billing-rules-page"
+import { DasPage } from "@/features/das/pages/das-page"
+import { DepotsPage } from "@/features/depots/pages/depots-page"
 import { DashboardPage } from "@/features/dashboard/pages/dashboard-page"
 import { ProfilePage } from "@/features/profile/pages/profile-page"
+import { RoutesPage } from "@/features/routes/pages/routes-page"
 import { RolesPage } from "@/features/roles/pages/roles-page"
 import { UsersPage } from "@/features/users/pages/users-page"
 import { SyncPage } from "@/features/sync/pages/sync-page"
@@ -36,6 +39,21 @@ export const router = createBrowserRouter([
           {
             element: <RequirePermission permission={PERMISSIONS.BILLING_RULE_MANAGE} />,
             children: [{ path: "/billing-rules", element: <BillingRulesPage /> }],
+          },
+          {
+            element: <RequirePermission permission={PERMISSIONS.DEPOT_MANAGE} />,
+            // Tabs: ?tab=history for the change history.
+            children: [{ path: "/depots", element: <DepotsPage /> }],
+          },
+          {
+            element: <RequirePermission permission={PERMISSIONS.ROUTE_MANAGE} />,
+            // Tabs: ?tab=history for the change history.
+            children: [{ path: "/routes", element: <RoutesPage /> }],
+          },
+          {
+            element: <RequirePermission permission={PERMISSIONS.DA_MANAGE} />,
+            // Tabs: ?tab=history for the change history.
+            children: [{ path: "/das", element: <DasPage /> }],
           },
           {
             element: <RequirePermission permission={PERMISSIONS.ROLES_MANAGE} />,

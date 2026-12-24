@@ -7,6 +7,9 @@ export const PERMISSIONS = {
   PANEL_USERS_MANAGE: "panel_users.manage",
   SYNC_RUN: "sync.run",
   BILLING_RULE_MANAGE: "billing_rule.manage",
+  DEPOT_MANAGE: "depot.manage",
+  ROUTE_MANAGE: "route.manage",
+  DA_MANAGE: "da.manage",
 } as const
 
 export type PermissionCode = (typeof PERMISSIONS)[keyof typeof PERMISSIONS]
