@@ -2,8 +2,8 @@ import { RefreshCw } from "lucide-react"
 import { useEffect, useState } from "react"
 import { useSearchParams } from "react-router"
 
+import { DatePicker } from "@/components/common/date-picker"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { getErrorMessage } from "@/lib/api-client"
 import { dhakaToday, formatDate, formatTime } from "@/lib/dhaka-time"
 import { cn } from "@/lib/utils"
@@ -82,7 +82,7 @@ export function StatusTab() {
         <div className="flex flex-wrap items-end gap-2">
           <label className="flex flex-col gap-1.5">
             <span className="text-xs font-medium text-muted-foreground">Sync date</span>
-            <Input type="date" className="w-44" value={syncDate} max={today} onChange={(e) => changeDate(e.target.value)} />
+            <DatePicker className="w-44" value={syncDate} max={today} clearable={false} onChange={(value) => changeDate(value)} />
           </label>
           {syncDate !== today && (
             <Button variant="ghost" onClick={() => changeDate(today)}>

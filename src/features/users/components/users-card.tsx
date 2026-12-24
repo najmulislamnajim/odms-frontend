@@ -18,6 +18,7 @@ import { useNavigate, useSearchParams } from "react-router"
 import { DataTable, type Column } from "@/components/common/data-table"
 import { FilterField } from "@/components/common/filter-field"
 import { PaginationBar } from "@/components/common/pagination-bar"
+import { SelectBox } from "@/components/common/select-box"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -28,12 +29,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
-import { NativeSelect } from "@/components/ui/native-select"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { UserAvatar } from "@/components/user-avatar"
 import { useMe } from "@/features/auth/hooks"
 import type { PanelUser } from "@/features/auth/types"
 import { getErrorMessage } from "@/lib/api-client"
+import { depotSelectOptions } from "@/lib/depot-options"
 import { formatDay, formatTime } from "@/lib/dhaka-time"
 import { useDebouncedValue } from "@/lib/use-debounced-value"
 import { cn } from "@/lib/utils"
@@ -206,36 +207,46 @@ export function UsersCard() {
           </div>
         </FilterField>
         <FilterField label="Role">
-          <NativeSelect className="w-44" value={filters.role_code ?? ""} onChange={(e) => update({ role_code: e.target.value })}>
-            <option value="">All roles</option>
-            {roleOptions?.map((r) => (
-              <option key={r.role_code} value={r.role_code}>
-                {r.role_name}
-              </option>
-            ))}
-            {/* Depot users are made by the system, so the depot role is not in the options to give. */}
-            <option value={DEPOT_ROLE_CODE}>Depot users</option>
-            {filters.role_code &&
-              filters.role_code !== DEPOT_ROLE_CODE &&
-              !roleOptions?.some((r) => r.role_code === filters.role_code) && <option value={filters.role_code}>{filters.role_code}</option>}
-          </NativeSelect>
+          <SelectBox
+            searchable
+            className="w-48"
+            value={filters.role_code ?? ""}
+            onValueChange={(value) => update({ role_code: value })}
+            searchPlaceholder="Search role"
+            emptyText="No role found."
+            options={[
+              { value: "", label: "All roles" },
+              ...(roleOptions ?? []).map((r) => ({ value: r.role_code, label: r.role_name })),
+              // Depot users are made by the system, so the depot role is not in the options to give.
+              { value: DEPOT_ROLE_CODE, label: "Depot users" },
+              ...(filters.role_code && filters.role_code !== DEPOT_ROLE_CODE && !roleOptions?.some((r) => r.role_code === filters.role_code)
+                ? [{ value: filters.role_code, label: filters.role_code }]
+                : []),
+            ]}
+          />
         </FilterField>
         <FilterField label="Depot">
-          <NativeSelect className="w-48" value={filters.depot_code ?? ""} onChange={(e) => update({ depot_code: e.target.value })}>
-            <option value="">All depots</option>
-            {depotOptions?.map((d) => (
-              <option key={d.depot_code} value={d.depot_code}>
-                {d.depot_code} · {d.depot_name}
-              </option>
-            ))}
-          </NativeSelect>
+          <SelectBox
+            searchable
+            className="w-56"
+            value={filters.depot_code ?? ""}
+            onValueChange={(value) => update({ depot_code: value })}
+            searchPlaceholder="Search depot code or name"
+            emptyText="No depot found."
+            options={[{ value: "", label: "All depots" }, ...depotSelectOptions(depotOptions ?? [])]}
+          />
         </FilterField>
         <FilterField label="Status">
-          <NativeSelect className="w-32" value={status} onChange={(e) => update({ status: e.target.value })}>
-            <option value="">All</option>
-            <option value="active">Active</option>
-            <option value="removed">Removed</option>
-          </NativeSelect>
+          <SelectBox
+            className="w-32"
+            value={status}
+            onValueChange={(value) => update({ status: value })}
+            options={[
+              { value: "", label: "All" },
+              { value: "active", label: "Active" },
+              { value: "removed", label: "Removed" },
+            ]}
+          />
         </FilterField>
         {isFiltered && (
           <Button

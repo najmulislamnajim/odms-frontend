@@ -4,10 +4,10 @@ import { useMemo, useState, type ReactNode } from "react"
 import { Controller, useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 
+import { SelectBox } from "@/components/common/select-box"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { NativeSelect } from "@/components/ui/native-select"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Switch } from "@/components/ui/switch"
 import { useMe } from "@/features/auth/hooks"
@@ -168,29 +168,25 @@ function UserForm({ user, access, onDone }: { user?: PanelUserRecord | null; acc
 
           <Section title="Access">
             <Field id="user-role" label="Role" error={errors.role_code?.message} help={access?.roleLockReason ?? "The role decides what the user can do in the panel."}>
-              {/* Controlled: a disabled native select would drop its value from the form. */}
+              {/* Controlled, so a disabled select keeps its value in the form. */}
               <Controller
                 control={control}
                 name="role_code"
                 render={({ field }) => (
-                  <NativeSelect
+                  <SelectBox
+                    searchable
                     id="user-role"
                     className="max-w-sm"
                     value={field.value}
-                    onChange={(e) => field.onChange(e.target.value)}
+                    onValueChange={field.onChange}
                     onBlur={field.onBlur}
                     disabled={readOnly || !!access?.roleLockReason || roleOptions.isLoading}
                     aria-invalid={!!errors.role_code}
-                  >
-                    <option value="" disabled>
-                      {roleOptions.isLoading ? "Loading roles..." : "Choose a role"}
-                    </option>
-                    {roles.map((r) => (
-                      <option key={r.role_code} value={r.role_code}>
-                        {r.role_name}
-                      </option>
-                    ))}
-                  </NativeSelect>
+                    placeholder={roleOptions.isLoading ? "Loading roles..." : "Choose a role"}
+                    searchPlaceholder="Search role"
+                    emptyText="No role found."
+                    options={roles.map((r) => ({ value: r.role_code, label: r.role_name }))}
+                  />
                 )}
               />
             </Field>

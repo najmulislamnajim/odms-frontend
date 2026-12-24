@@ -1,8 +1,8 @@
 import { RotateCcw } from "lucide-react"
 import type { ReactNode } from "react"
 
+import { DatePicker } from "@/components/common/date-picker"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { dhakaToday } from "@/lib/dhaka-time"
 
 interface ListFilterBarProps {
@@ -23,22 +23,20 @@ export function ListFilterBar({ dateFrom, dateTo, onChange, onReset, isFiltered,
     <div className="space-y-2 px-5 pb-4">
       <div className="flex flex-wrap items-end gap-3">
         <FilterField label="From">
-          <Input
-            type="date"
+          <DatePicker
             className="w-40"
             value={dateFrom}
             max={today}
-            onChange={(e) => onChange({ date_from: e.target.value })}
+            onChange={(value) => onChange({ date_from: value })}
             aria-invalid={!!rangeError}
           />
         </FilterField>
         <FilterField label="To">
-          <Input
-            type="date"
+          <DatePicker
             className="w-40"
             value={dateTo}
             max={today}
-            onChange={(e) => onChange({ date_to: e.target.value })}
+            onChange={(value) => onChange({ date_to: value })}
             aria-invalid={!!rangeError}
           />
         </FilterField>

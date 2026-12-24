@@ -5,14 +5,15 @@ import { Controller, useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 
 import { FormError, FormField, FormNote, FormSection } from "@/components/common/form-parts"
+import { SelectBox } from "@/components/common/select-box"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { NativeSelect } from "@/components/ui/native-select"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Switch } from "@/components/ui/switch"
 import { PasswordField } from "@/features/users/components/password-field"
 import { getErrorMessage } from "@/lib/api-client"
+import { depotSelectOptions } from "@/lib/depot-options"
 
 import { DA_CODE_MAX, DA_NAME_MAX, SHORT_TEXT_MAX } from "../constants"
 import { useCreateDa, useDaDepotOptions, useUpdateDa } from "../hooks"
@@ -185,24 +186,20 @@ function DaForm({ da, defaultDepot, onDone }: { da?: DaRecord | null; defaultDep
               control={control}
               name="depot_code"
               render={({ field }) => (
-                <NativeSelect
+                <SelectBox
+                  searchable
                   id="da-depot"
                   className="max-w-sm"
                   value={field.value}
-                  onChange={(e) => field.onChange(e.target.value)}
+                  onValueChange={field.onChange}
                   onBlur={field.onBlur}
                   disabled={depotOptions.isLoading}
                   aria-invalid={!!errors.depot_code}
-                >
-                  <option value="" disabled>
-                    {depotOptions.isLoading ? "Loading depots..." : "Choose a depot"}
-                  </option>
-                  {depots.map((d) => (
-                    <option key={d.depot_code} value={d.depot_code}>
-                      {d.depot_code} · {d.depot_name}
-                    </option>
-                  ))}
-                </NativeSelect>
+                  placeholder={depotOptions.isLoading ? "Loading depots..." : "Choose a depot"}
+                  searchPlaceholder="Search depot code or name"
+                  emptyText="No depot found."
+                  options={depotSelectOptions(depots)}
+                />
               )}
             />
           </FormField>

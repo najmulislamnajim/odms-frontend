@@ -8,6 +8,7 @@ import { ExportButton } from "@/components/common/export-button"
 import { ImageViewer } from "@/components/common/image-viewer"
 import { FilterField } from "@/components/common/filter-field"
 import { PaginationBar } from "@/components/common/pagination-bar"
+import { SelectBox } from "@/components/common/select-box"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -17,7 +18,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
-import { NativeSelect } from "@/components/ui/native-select"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { PERMISSIONS } from "@/app/permissions"
 import { useMe } from "@/features/auth/hooks"
@@ -270,11 +270,16 @@ export function DepotsCard() {
           </div>
         </FilterField>
         <FilterField label="Status">
-          <NativeSelect className="w-32" value={status} onChange={(e) => update({ status: e.target.value })}>
-            <option value="">All</option>
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
-          </NativeSelect>
+          <SelectBox
+            className="w-32"
+            value={status}
+            onValueChange={(value) => update({ status: value })}
+            options={[
+              { value: "", label: "All" },
+              { value: "active", label: "Active" },
+              { value: "inactive", label: "Inactive" },
+            ]}
+          />
         </FilterField>
         {isFiltered && (
           <Button

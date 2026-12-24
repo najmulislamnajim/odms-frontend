@@ -1,13 +1,14 @@
 import { RotateCcw } from "lucide-react"
 
 import { DataTable, type Column } from "@/components/common/data-table"
+import { DatePicker } from "@/components/common/date-picker"
 import { FilterField } from "@/components/common/filter-field"
 import { LogChanges, type LogFieldConfigs } from "@/components/common/log-changes"
 import { PaginationBar } from "@/components/common/pagination-bar"
+import { SelectBox } from "@/components/common/select-box"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { NativeSelect } from "@/components/ui/native-select"
 import { getErrorMessage } from "@/lib/api-client"
+import { depotSelectOptions } from "@/lib/depot-options"
 import { dhakaToday, formatDay, formatTime } from "@/lib/dhaka-time"
 import { useUrlFilters } from "@/lib/use-url-filters"
 import { cn } from "@/lib/utils"
@@ -119,31 +120,33 @@ export function DepotHistoryCard() {
       <div className="space-y-2 px-5 pb-4">
         <div className="flex flex-wrap items-end gap-3">
           <FilterField label="Depot">
-            <NativeSelect className="w-56" value={filters.depot_code ?? ""} onChange={(e) => update({ depot_code: e.target.value })}>
-              <option value="">All depots</option>
-              {depots?.items.map((d) => (
-                <option key={d.depot_code} value={d.depot_code}>
-                  {d.depot_code} · {d.depot_name}
-                </option>
-              ))}
-              {filters.depot_code && !depotsByCode.has(filters.depot_code) && <option value={filters.depot_code}>{filters.depot_code}</option>}
-            </NativeSelect>
+            <SelectBox
+              searchable
+              className="w-56"
+              value={filters.depot_code ?? ""}
+              onValueChange={(value) => update({ depot_code: value })}
+              searchPlaceholder="Search depot code or name"
+              emptyText="No depot found."
+              options={[
+                { value: "", label: "All depots" },
+                ...depotSelectOptions(depots?.items ?? []),
+                ...(filters.depot_code && !depotsByCode.has(filters.depot_code) ? [{ value: filters.depot_code, label: filters.depot_code }] : []),
+              ]}
+            />
           </FilterField>
           <FilterField label="Action">
-            <NativeSelect className="w-36" value={filters.action ?? ""} onChange={(e) => update({ action: e.target.value })}>
-              <option value="">All actions</option>
-              {ACTIONS.map((a) => (
-                <option key={a.value} value={a.value}>
-                  {a.label}
-                </option>
-              ))}
-            </NativeSelect>
+            <SelectBox
+              className="w-36"
+              value={filters.action ?? ""}
+              onValueChange={(value) => update({ action: value })}
+              options={[{ value: "", label: "All actions" }, ...ACTIONS]}
+            />
           </FilterField>
           <FilterField label="From">
-            <Input type="date" className="w-40" value={filters.date_from ?? ""} max={today} onChange={(e) => update({ date_from: e.target.value })} aria-invalid={!!rangeError} />
+            <DatePicker className="w-40" value={filters.date_from ?? ""} max={today} onChange={(value) => update({ date_from: value })} aria-invalid={!!rangeError} />
           </FilterField>
           <FilterField label="To">
-            <Input type="date" className="w-40" value={filters.date_to ?? ""} max={today} onChange={(e) => update({ date_to: e.target.value })} aria-invalid={!!rangeError} />
+            <DatePicker className="w-40" value={filters.date_to ?? ""} max={today} onChange={(value) => update({ date_to: value })} aria-invalid={!!rangeError} />
           </FilterField>
           {isFiltered && (
             <Button variant="ghost" size="sm" onClick={reset} className="text-muted-foreground">

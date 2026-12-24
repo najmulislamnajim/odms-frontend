@@ -4,11 +4,11 @@ import { useState } from "react"
 import { Controller, useFieldArray, useForm, useWatch, type Control } from "react-hook-form"
 import { toast } from "sonner"
 
+import { SelectBox } from "@/components/common/select-box"
 import { TagInput } from "@/components/common/tag-input"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { NativeSelect } from "@/components/ui/native-select"
 import { SegmentedControl } from "@/components/ui/segmented-control"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Switch } from "@/components/ui/switch"
@@ -303,18 +303,17 @@ function ConditionRow({ index, control, usedFields, canRemove, onRemove, fieldEr
             control={control}
             name={`conditions.${index}.field`}
             render={({ field }) => (
-              <NativeSelect id={fieldId} value={field.value} onChange={(e) => field.onChange(e.target.value)} aria-invalid={!!fieldError}>
-                {RULE_FIELDS.map((option) => (
+              <SelectBox
+                id={fieldId}
+                value={field.value}
+                onValueChange={field.onChange}
+                aria-invalid={!!fieldError}
+                options={RULE_FIELDS.map((option) => ({
+                  ...option,
                   // A field another condition already uses cannot be picked again.
-                  <option
-                    key={option.value}
-                    value={option.value}
-                    disabled={option.value !== field.value && usedFields.has(option.value)}
-                  >
-                    {option.label}
-                  </option>
-                ))}
-              </NativeSelect>
+                  disabled: option.value !== field.value && usedFields.has(option.value),
+                }))}
+              />
             )}
           />
         </div>

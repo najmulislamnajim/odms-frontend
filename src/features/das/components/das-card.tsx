@@ -6,6 +6,7 @@ import { DataTable, type Column } from "@/components/common/data-table"
 import { ExportButton } from "@/components/common/export-button"
 import { FilterField } from "@/components/common/filter-field"
 import { PaginationBar } from "@/components/common/pagination-bar"
+import { SelectBox } from "@/components/common/select-box"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -16,10 +17,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
-import { NativeSelect } from "@/components/ui/native-select"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { UserAvatar } from "@/components/user-avatar"
 import { getErrorMessage } from "@/lib/api-client"
+import { depotSelectOptions } from "@/lib/depot-options"
 import { useDebouncedValue } from "@/lib/use-debounced-value"
 import { useUrlFilters } from "@/lib/use-url-filters"
 import { cn } from "@/lib/utils"
@@ -146,23 +147,32 @@ export function DasCard() {
           </div>
         </FilterField>
         <FilterField label="Depot">
-          <NativeSelect className="w-56" value={pickedDepot ?? ""} onChange={(e) => update({ depot_code: e.target.value })}>
-            <option value="">All depots</option>
-            {depotOptions?.map((d) => (
-              <option key={d.depot_code} value={d.depot_code}>
-                {d.depot_code} · {d.depot_name}
-              </option>
-            ))}
-            {/* An inactive depot is not in the options, but a link may still filter by it. */}
-            {pickedDepot && !depotOptions?.some((d) => d.depot_code === pickedDepot) && <option value={pickedDepot}>{pickedDepot}</option>}
-          </NativeSelect>
+          <SelectBox
+            searchable
+            className="w-56"
+            value={pickedDepot ?? ""}
+            onValueChange={(value) => update({ depot_code: value })}
+            searchPlaceholder="Search depot code or name"
+            emptyText="No depot found."
+            options={[
+              { value: "", label: "All depots" },
+              ...depotSelectOptions(depotOptions ?? []),
+              // An inactive depot is not in the options, but a link may still filter by it.
+              ...(pickedDepot && !depotOptions?.some((d) => d.depot_code === pickedDepot) ? [{ value: pickedDepot, label: pickedDepot }] : []),
+            ]}
+          />
         </FilterField>
         <FilterField label="Status">
-          <NativeSelect className="w-32" value={status} onChange={(e) => update({ status: e.target.value })}>
-            <option value="">All</option>
-            <option value="active">Active</option>
-            <option value="removed">Removed</option>
-          </NativeSelect>
+          <SelectBox
+            className="w-32"
+            value={status}
+            onValueChange={(value) => update({ status: value })}
+            options={[
+              { value: "", label: "All" },
+              { value: "active", label: "Active" },
+              { value: "removed", label: "Removed" },
+            ]}
+          />
         </FilterField>
         {isFiltered && (
           <Button

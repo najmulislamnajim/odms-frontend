@@ -1,6 +1,6 @@
 import { DataTable, type Column } from "@/components/common/data-table"
 import { PaginationBar } from "@/components/common/pagination-bar"
-import { NativeSelect } from "@/components/ui/native-select"
+import { SelectBox } from "@/components/common/select-box"
 import { getErrorMessage } from "@/lib/api-client"
 import { formatDate, formatDateTime, formatDuration } from "@/lib/dhaka-time"
 
@@ -72,24 +72,20 @@ export function LogsTab() {
         rangeError={filters.rangeError}
       >
         <FilterField label="Step">
-          <NativeSelect className="w-40" value={sync_type} onChange={(e) => filters.update({ sync_type: e.target.value })}>
-            <option value="">All steps</option>
-            {SYNC_STEPS.map((step) => (
-              <option key={step} value={step}>
-                {stepLabel(step)}
-              </option>
-            ))}
-          </NativeSelect>
+          <SelectBox
+            className="w-40"
+            value={sync_type}
+            onValueChange={(value) => filters.update({ sync_type: value })}
+            options={[{ value: "", label: "All steps" }, ...SYNC_STEPS.map((step) => ({ value: step, label: stepLabel(step) }))]}
+          />
         </FilterField>
         <FilterField label="Status">
-          <NativeSelect className="w-36" value={status} onChange={(e) => filters.update({ status: e.target.value })}>
-            <option value="">All</option>
-            {STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {STATUS_LABELS[s]}
-              </option>
-            ))}
-          </NativeSelect>
+          <SelectBox
+            className="w-36"
+            value={status}
+            onValueChange={(value) => filters.update({ status: value })}
+            options={[{ value: "", label: "All" }, ...STATUSES.map((s) => ({ value: s, label: STATUS_LABELS[s] }))]}
+          />
         </FilterField>
       </ListFilterBar>
 

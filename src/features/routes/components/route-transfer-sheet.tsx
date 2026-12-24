@@ -3,12 +3,13 @@ import { useState } from "react"
 import { toast } from "sonner"
 
 import { FormError, FormField, FormNote } from "@/components/common/form-parts"
+import { SelectBox } from "@/components/common/select-box"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
-import { NativeSelect } from "@/components/ui/native-select"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { getErrorMessage } from "@/lib/api-client"
+import { depotSelectOptions } from "@/lib/depot-options"
 import { cn } from "@/lib/utils"
 
 import { useAllDepotRoutes, useRouteDepotOptions, useTransferRoutes } from "../hooks"
@@ -205,16 +206,18 @@ function DepotSelect({
   disabled?: boolean
 }) {
   return (
-    <NativeSelect id={id} className="max-w-md" value={value} onChange={(e) => onChange(e.target.value)} disabled={disabled || loading}>
-      <option value="" disabled>
-        {loading ? "Loading depots..." : placeholder}
-      </option>
-      {depots.map((d) => (
-        <option key={d.depot_code} value={d.depot_code}>
-          {d.depot_code} · {d.depot_name}
-        </option>
-      ))}
-    </NativeSelect>
+    <SelectBox
+      searchable
+      id={id}
+      className="max-w-md"
+      value={value}
+      onValueChange={onChange}
+      disabled={disabled || loading}
+      placeholder={loading ? "Loading depots..." : placeholder}
+      searchPlaceholder="Search depot code or name"
+      emptyText="No depot found."
+      options={depotSelectOptions(depots)}
+    />
   )
 }
 

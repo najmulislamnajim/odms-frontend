@@ -2,11 +2,11 @@ import { RotateCcw } from "lucide-react"
 import { useSearchParams } from "react-router"
 
 import { DataTable, type Column } from "@/components/common/data-table"
+import { DatePicker } from "@/components/common/date-picker"
 import { FilterField } from "@/components/common/filter-field"
 import { PaginationBar } from "@/components/common/pagination-bar"
+import { SelectBox } from "@/components/common/select-box"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { NativeSelect } from "@/components/ui/native-select"
 import { getErrorMessage } from "@/lib/api-client"
 import { dhakaToday, formatDay, formatTime } from "@/lib/dhaka-time"
 import { cn } from "@/lib/utils"
@@ -139,43 +139,45 @@ export function RoleHistoryCard() {
       <div className="space-y-2 px-5 pb-4">
         <div className="flex flex-wrap items-end gap-3">
           <FilterField label="Role">
-            <NativeSelect className="w-52" value={filters.role_code ?? ""} onChange={(e) => update({ role_code: e.target.value })}>
-              <option value="">All roles</option>
-              {roleOptions.map((role) => (
-                <option key={role.role_code} value={role.role_code}>
-                  {role.role_name}
-                  {!rolesByCode.has(role.role_code) ? " (deleted)" : ""}
-                </option>
-              ))}
-            </NativeSelect>
+            <SelectBox
+              searchable
+              className="w-52"
+              value={filters.role_code ?? ""}
+              onValueChange={(value) => update({ role_code: value })}
+              searchPlaceholder="Search role"
+              emptyText="No role found."
+              options={[
+                { value: "", label: "All roles" },
+                ...roleOptions.map((role) => ({
+                  value: role.role_code,
+                  label: `${role.role_name}${!rolesByCode.has(role.role_code) ? " (deleted)" : ""}`,
+                })),
+              ]}
+            />
           </FilterField>
           <FilterField label="Action">
-            <NativeSelect className="w-36" value={filters.action ?? ""} onChange={(e) => update({ action: e.target.value })}>
-              <option value="">All actions</option>
-              {ACTIONS.map((a) => (
-                <option key={a.value} value={a.value}>
-                  {a.label}
-                </option>
-              ))}
-            </NativeSelect>
+            <SelectBox
+              className="w-36"
+              value={filters.action ?? ""}
+              onValueChange={(value) => update({ action: value })}
+              options={[{ value: "", label: "All actions" }, ...ACTIONS]}
+            />
           </FilterField>
           <FilterField label="From">
-            <Input
-              type="date"
+            <DatePicker
               className="w-40"
               value={filters.date_from ?? ""}
               max={today}
-              onChange={(e) => update({ date_from: e.target.value })}
+              onChange={(value) => update({ date_from: value })}
               aria-invalid={!!rangeError}
             />
           </FilterField>
           <FilterField label="To">
-            <Input
-              type="date"
+            <DatePicker
               className="w-40"
               value={filters.date_to ?? ""}
               max={today}
-              onChange={(e) => update({ date_to: e.target.value })}
+              onChange={(value) => update({ date_to: value })}
               aria-invalid={!!rangeError}
             />
           </FilterField>

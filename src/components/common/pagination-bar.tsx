@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react"
 
+import { SelectBox } from "@/components/common/select-box"
 import { Button } from "@/components/ui/button"
-import { NativeSelect } from "@/components/ui/native-select"
 import type { Pagination } from "@/types/api"
 
 interface PaginationBarProps {
@@ -30,18 +30,13 @@ export function PaginationBar({ pagination, onPageChange, pageSizes, onPageSizeC
         {pageSizes && onPageSizeChange && (
           <label className="flex items-center gap-2 text-muted-foreground">
             <span className="hidden sm:inline">Rows</span>
-            <NativeSelect
+            <SelectBox
               className="w-20"
-              value={page_size}
-              onChange={(e) => onPageSizeChange(Number(e.target.value))}
+              value={String(page_size)}
+              onValueChange={(value) => onPageSizeChange(Number(value))}
               aria-label="Rows per page"
-            >
-              {pageSizes.map((size) => (
-                <option key={size} value={size}>
-                  {size}
-                </option>
-              ))}
-            </NativeSelect>
+              options={pageSizes.map((size) => ({ value: String(size), label: String(size) }))}
+            />
           </label>
         )}
         <Button variant="outline" size="icon-sm" aria-label="Previous page" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>

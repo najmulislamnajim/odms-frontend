@@ -2,12 +2,13 @@ import { RotateCcw, Search } from "lucide-react"
 import { useEffect, useState } from "react"
 
 import { DataTable, type Column } from "@/components/common/data-table"
+import { DatePicker } from "@/components/common/date-picker"
 import { FilterField } from "@/components/common/filter-field"
 import { LogChanges, type LogFieldConfigs } from "@/components/common/log-changes"
 import { PaginationBar } from "@/components/common/pagination-bar"
+import { SelectBox } from "@/components/common/select-box"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { NativeSelect } from "@/components/ui/native-select"
 import { getErrorMessage } from "@/lib/api-client"
 import { dhakaToday, formatDay, formatTime } from "@/lib/dhaka-time"
 import { useDebouncedValue } from "@/lib/use-debounced-value"
@@ -157,20 +158,18 @@ export function DaHistoryCard() {
             </div>
           </FilterField>
           <FilterField label="Action">
-            <NativeSelect className="w-40" value={filters.action ?? ""} onChange={(e) => update({ action: e.target.value })}>
-              <option value="">All actions</option>
-              {ACTIONS.map((a) => (
-                <option key={a.value} value={a.value}>
-                  {a.label}
-                </option>
-              ))}
-            </NativeSelect>
+            <SelectBox
+              className="w-40"
+              value={filters.action ?? ""}
+              onValueChange={(value) => update({ action: value })}
+              options={[{ value: "", label: "All actions" }, ...ACTIONS]}
+            />
           </FilterField>
           <FilterField label="From">
-            <Input type="date" className="w-40" value={filters.date_from ?? ""} max={today} onChange={(e) => update({ date_from: e.target.value })} aria-invalid={!!rangeError} />
+            <DatePicker className="w-40" value={filters.date_from ?? ""} max={today} onChange={(value) => update({ date_from: value })} aria-invalid={!!rangeError} />
           </FilterField>
           <FilterField label="To">
-            <Input type="date" className="w-40" value={filters.date_to ?? ""} max={today} onChange={(e) => update({ date_to: e.target.value })} aria-invalid={!!rangeError} />
+            <DatePicker className="w-40" value={filters.date_to ?? ""} max={today} onChange={(value) => update({ date_to: value })} aria-invalid={!!rangeError} />
           </FilterField>
           {isFiltered && (
             <Button

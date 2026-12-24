@@ -1,6 +1,6 @@
 import { DataTable, type Column } from "@/components/common/data-table"
 import { PaginationBar } from "@/components/common/pagination-bar"
-import { NativeSelect } from "@/components/ui/native-select"
+import { SelectBox } from "@/components/common/select-box"
 import { getErrorMessage } from "@/lib/api-client"
 import { formatDate, formatDateTime } from "@/lib/dhaka-time"
 
@@ -55,14 +55,12 @@ export function TransformSkipsTab() {
         rangeError={filters.rangeError}
       >
         <FilterField label="Reason">
-          <NativeSelect className="w-44" value={reason} onChange={(e) => filters.update({ reason: e.target.value })}>
-            <option value="">All reasons</option>
-            {Object.entries(SKIP_REASONS).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </NativeSelect>
+          <SelectBox
+            className="w-44"
+            value={reason}
+            onValueChange={(value) => filters.update({ reason: value })}
+            options={[{ value: "", label: "All reasons" }, ...Object.entries(SKIP_REASONS).map(([value, label]) => ({ value, label }))]}
+          />
         </FilterField>
         <ResolvedFilter value={resolved} onChange={(value) => filters.update({ resolved: value })} />
       </ListFilterBar>
