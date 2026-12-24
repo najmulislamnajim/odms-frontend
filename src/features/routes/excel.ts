@@ -78,7 +78,7 @@ export async function readRouteFile(file: File): Promise<{
     const active = parseActive(cells.status ?? "")
     if (active === "invalid") {
       errors.push({
-        row: rowNumber,
+        row_number: rowNumber,
         message: `Status "${cells.status}" is not Active or Inactive`,
         summary: { code: (cells.route_code ?? "").toUpperCase(), name: cells.route_name ?? "", depot: (cells.depot_code ?? "").toUpperCase() },
       })

@@ -104,7 +104,7 @@ export async function readDaFile(file: File): Promise<{
     const active = parseActive(cells.status ?? "")
     if (active === "invalid") {
       errors.push({
-        row: rowNumber,
+        row_number: rowNumber,
         message: `Status "${cells.status}" is not Active or Removed`,
         summary: { code: cells.da_code ?? "", name: cells.da_name ?? "", depot: (cells.depot_code ?? "").toUpperCase() },
       })

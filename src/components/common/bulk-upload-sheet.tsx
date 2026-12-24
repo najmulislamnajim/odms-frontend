@@ -11,7 +11,8 @@ import { cn } from "@/lib/utils"
 
 /** A row the file reader could not turn into an upload row (e.g. a bad Status word). */
 export interface LocalRowError {
-  row: number
+  /** Excel row number. */
+  row_number: number
   message: string
   /** What the row holds, so the preview can still name it. */
   summary?: RowSummary
@@ -331,9 +332,9 @@ function Preview<R extends { row_number: number }>({
   const sent = new Map(rows.map((r) => [r.row_number, r]))
   const byRow = new Map<number, PreviewRow>()
   for (const r of result.rows) {
-    const row = sent.get(r.row)
-    byRow.set(r.row, {
-      row: r.row,
+    const row = sent.get(r.row_number)
+    byRow.set(r.row_number, {
+      row: r.row_number,
       status: r.status,
       summary: row ? summarize(row) : { code: r.code, name: "", depot: "" },
       messages: [],
@@ -341,10 +342,10 @@ function Preview<R extends { row_number: number }>({
     })
   }
   for (const e of [...result.errors, ...localErrors]) {
-    const line = byRow.get(e.row) ?? {
-      row: e.row,
+    const line = byRow.get(e.row_number) ?? {
+      row: e.row_number,
       status: "error" as const,
-      summary: sent.has(e.row) ? summarize(sent.get(e.row)!) : "summary" in e ? (e.summary ?? null) : null,
+      summary: sent.has(e.row_number) ? summarize(sent.get(e.row_number)!) : "summary" in e ? (e.summary ?? null) : null,
       messages: [],
       changes: [],
     }
@@ -352,7 +353,7 @@ function Preview<R extends { row_number: number }>({
     const fieldName = "field" in e && typeof e.field === "string" ? e.field : null
     const field = fieldName ? (fieldLabels[fieldName] ?? fieldName) : null
     line.messages.push(field ? `${field}: ${e.message}` : e.message)
-    byRow.set(e.row, line)
+    byRow.set(e.row_number, line)
   }
   const all = [...byRow.values()].sort((a, b) => a.row - b.row)
   const counts: Record<PreviewStatus, number> = {
@@ -445,8 +446,8 @@ function Preview<R extends { row_number: number }>({
                         {c}
                       </p>
                     ))}
-                    {r.messages.map((m) => (
-                      <p key={m} className="mt-0.5 text-xs text-danger">
+                    {r.messages.map((m, i) => (
+                      <p key={i} className="mt-0.5 text-xs text-danger">
                         {m}
                       </p>
                     ))}

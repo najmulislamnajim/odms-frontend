@@ -13,14 +13,14 @@ export const IMPORT_MAX_ROWS = 5000
 export type ImportRowStatus = "created" | "updated" | "unchanged" | "error"
 
 export interface ImportRowError {
-  /** The Excel row number we sent as row_number. */
-  row: number
+  /** The Excel row number we sent, echoed back. */
+  row_number: number
   field?: string | null
   message: string
 }
 
 export interface ImportRowResult {
-  row: number
+  row_number: number
   code: string
   status: ImportRowStatus
   /** For "updated" rows: what would change, like the change logs. */
@@ -29,6 +29,9 @@ export interface ImportRowResult {
 
 /** Any error means nothing was saved, also when dry_run was false. */
 export interface ImportResult {
+  dry_run?: boolean
+  /** True only when the rows were written. */
+  saved?: boolean
   created: number
   updated: number
   unchanged: number
