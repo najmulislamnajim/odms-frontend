@@ -156,6 +156,18 @@
   }
   body {
     @apply bg-background font-sans text-foreground antialiased;
+    /*
+     * Plus Jakarta Sans has a narrow space (about 0.17em; Inter is about 0.25em),
+     * so words like "Panel Users" look joined. This adds the missing gap everywhere.
+     */
+    word-spacing: 0.08em;
+  }
+  /* Browsers reset word-spacing to normal on form controls; make them follow the page. */
+  button,
+  input,
+  select,
+  textarea {
+    word-spacing: inherit;
   }
 }
 
