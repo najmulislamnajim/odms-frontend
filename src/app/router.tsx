@@ -5,6 +5,7 @@ import { GuestOnly, RequireAuth, RequirePermission } from "@/features/auth/compo
 import { ChangePasswordPage } from "@/features/auth/pages/change-password-page"
 import { LoginPage } from "@/features/auth/pages/login-page"
 import { BillingRulesPage } from "@/features/billing/pages/billing-rules-page"
+import { CustomersPage } from "@/features/customers/pages/customers-page"
 import { DasPage } from "@/features/das/pages/das-page"
 import { DepotsPage } from "@/features/depots/pages/depots-page"
 import { DashboardPage } from "@/features/dashboard/pages/dashboard-page"
@@ -54,6 +55,10 @@ export const router = createBrowserRouter([
             element: <RequirePermission permission={PERMISSIONS.DA_MANAGE} />,
             // Tabs: ?tab=history for the change history.
             children: [{ path: "/das", element: <DasPage /> }],
+          },
+          {
+            element: <RequirePermission permission={PERMISSIONS.CUSTOMER_VIEW} />,
+            children: [{ path: "/customers", element: <CustomersPage /> }],
           },
           {
             element: <RequirePermission permission={PERMISSIONS.ROLES_MANAGE} />,

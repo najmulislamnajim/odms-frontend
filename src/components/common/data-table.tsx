@@ -1,4 +1,4 @@
-import { AlertCircle, Inbox } from "lucide-react"
+import { AlertCircle, ArrowDown, ArrowUp, ChevronsUpDown, Inbox } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { cn } from "@/lib/utils"
@@ -8,6 +8,15 @@ export interface Column<T> {
   cell: (row: T) => ReactNode
   /** Classes for both the header and the body cell (e.g. "text-right", "w-32"). */
   className?: string
+  /** The API's sort_by value for this column. Set it and the header becomes a sort button. */
+  sortKey?: string
+}
+
+export type SortOrder = "asc" | "desc"
+
+export interface SortState {
+  by: string
+  order: SortOrder
 }
 
 interface DataTableProps<T> {
@@ -20,6 +29,26 @@ interface DataTableProps<T> {
   error?: string | null
   emptyText?: string
   minWidth?: number
+  /** The list's current sort, for columns with a sortKey. */
+  sort?: SortState
+  /** Called with the new sort when a sortable header is clicked: a new column starts ascending, the same column flips. */
+  onSortChange?: (sort: SortState) => void
+}
+
+function SortHeader<T>({ col, sort, onSortChange }: { col: Column<T>; sort?: SortState; onSortChange: (sort: SortState) => void }) {
+  const active = sort?.by === col.sortKey
+  const Icon = !active ? ChevronsUpDown : sort?.order === "asc" ? ArrowUp : ArrowDown
+  return (
+    <button
+      type="button"
+      onClick={() => onSortChange({ by: col.sortKey!, order: active && sort?.order === "asc" ? "desc" : "asc" })}
+      className={cn("group inline-flex cursor-pointer items-center gap-1 hover:text-foreground", active && "text-foreground")}
+      title={`Sort by ${col.header.toLowerCase()}`}
+    >
+      {col.header}
+      <Icon className={cn("size-3.5", !active && "opacity-50 group-hover:opacity-100")} />
+    </button>
+  )
 }
 
 /**
@@ -36,6 +65,8 @@ export function DataTable<T>({
   error,
   emptyText = "Nothing to show for these filters.",
   minWidth = 720,
+  sort,
+  onSortChange,
 }: DataTableProps<T>) {
   let message: ReactNode = null
   if (isLoading) {
@@ -60,8 +91,13 @@ export function DataTable<T>({
         <thead>
           <tr className="border-y bg-muted text-left text-[13px] text-muted-foreground">
             {columns.map((col) => (
-              <th key={col.header} scope="col" className={cn("px-3 py-2.5 font-medium first:pl-5 last:pr-5", col.className)}>
-                {col.header}
+              <th
+                key={col.header}
+                scope="col"
+                aria-sort={col.sortKey && sort?.by === col.sortKey ? (sort.order === "asc" ? "ascending" : "descending") : undefined}
+                className={cn("px-3 py-2.5 font-medium first:pl-5 last:pr-5", col.className)}
+              >
+                {col.sortKey && onSortChange ? <SortHeader col={col} sort={sort} onSortChange={onSortChange} /> : col.header}
               </th>
             ))}
           </tr>
