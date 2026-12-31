@@ -11,6 +11,7 @@ export const PERMISSIONS = {
   ROUTE_MANAGE: "route.manage",
   DA_MANAGE: "da.manage",
   CUSTOMER_VIEW: "customer.view",
+  INVOICE_VIEW: "invoice.view",
 } as const
 
 export type PermissionCode = (typeof PERMISSIONS)[keyof typeof PERMISSIONS]

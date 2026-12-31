@@ -8,6 +8,7 @@ import { BillingRulesPage } from "@/features/billing/pages/billing-rules-page"
 import { CustomersPage } from "@/features/customers/pages/customers-page"
 import { DasPage } from "@/features/das/pages/das-page"
 import { DepotsPage } from "@/features/depots/pages/depots-page"
+import { InvoicesPage } from "@/features/invoices/pages/invoices-page"
 import { DashboardPage } from "@/features/dashboard/pages/dashboard-page"
 import { ProfilePage } from "@/features/profile/pages/profile-page"
 import { RoutesPage } from "@/features/routes/pages/routes-page"
@@ -59,6 +60,11 @@ export const router = createBrowserRouter([
           {
             element: <RequirePermission permission={PERMISSIONS.CUSTOMER_VIEW} />,
             children: [{ path: "/customers", element: <CustomersPage /> }],
+          },
+          {
+            element: <RequirePermission permission={PERMISSIONS.INVOICE_VIEW} />,
+            // Views: ?view=customers|gate-passes (default: the invoice list).
+            children: [{ path: "/invoices", element: <InvoicesPage /> }],
           },
           {
             element: <RequirePermission permission={PERMISSIONS.ROLES_MANAGE} />,
