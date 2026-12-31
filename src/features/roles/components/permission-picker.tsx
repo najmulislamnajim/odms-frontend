@@ -2,6 +2,8 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
+import { PERMISSIONS } from "@/app/permissions"
+
 import { groupLabel } from "../constants"
 import type { PermissionInfo } from "../types"
 
@@ -10,6 +12,15 @@ interface PermissionPickerProps {
   value: string[]
   onChange: (codes: string[]) => void
   disabled?: boolean
+}
+
+/**
+ * Extra conditions the backend adds on top of a permission (see ACCESS in
+ * src/app/access.ts), so a ticked box that will not open anything is explained.
+ */
+const PERMISSION_NOTES: Record<string, string> = {
+  [PERMISSIONS.SYNC_RUN]: "Works only for roles with all depots.",
+  [PERMISSIONS.DEPOT_MANAGE]: "Works only for users with more than one depot.",
 }
 
 /**
@@ -38,7 +49,9 @@ export function PermissionPicker({ catalog, value, onChange, disabled }: Permiss
               {selected.size} of {catalog.length}
             </span>
           </h3>
-          <p className="mt-1 text-xs text-muted-foreground">What users of this role can do in the panel.</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            What users of this role can do in the panel. Panel users, roles and billing rules are for the system admin only.
+          </p>
         </div>
         {!disabled && (
           <Button
@@ -78,6 +91,9 @@ export function PermissionPicker({ catalog, value, onChange, disabled }: Permiss
                 <span className="mt-1 block truncate text-xs text-muted-foreground">
                   {groupLabel(permission.group)} · <code className="font-mono">{permission.code}</code>
                 </span>
+                {PERMISSION_NOTES[permission.code] && (
+                  <span className="mt-1 block text-xs text-warning">{PERMISSION_NOTES[permission.code]}</span>
+                )}
               </span>
             </label>
           )

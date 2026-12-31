@@ -1,7 +1,7 @@
 import { createBrowserRouter, Navigate } from "react-router"
 
 import { AppLayout } from "@/components/layout/app-layout"
-import { GuestOnly, RequireAuth, RequirePermission } from "@/features/auth/components/route-guards"
+import { GuestOnly, RequireAccess, RequireAuth } from "@/features/auth/components/route-guards"
 import { ChangePasswordPage } from "@/features/auth/pages/change-password-page"
 import { LoginPage } from "@/features/auth/pages/login-page"
 import { BillingRulesPage } from "@/features/billing/pages/billing-rules-page"
@@ -16,7 +16,7 @@ import { RolesPage } from "@/features/roles/pages/roles-page"
 import { UsersPage } from "@/features/users/pages/users-page"
 import { SyncPage } from "@/features/sync/pages/sync-page"
 
-import { PERMISSIONS } from "./permissions"
+import { ACCESS } from "./access"
 
 export const router = createBrowserRouter([
   {
@@ -34,44 +34,44 @@ export const router = createBrowserRouter([
           { path: "/", element: <DashboardPage /> },
           { path: "/profile", element: <ProfilePage /> },
           {
-            element: <RequirePermission permission={PERMISSIONS.SYNC_RUN} />,
+            element: <RequireAccess rule={ACCESS.sync} />,
             // One page; its tabs are ?tab=status|logs|customer-rejects|transform-skips.
             children: [{ path: "/sync", element: <SyncPage /> }],
           },
           {
-            element: <RequirePermission permission={PERMISSIONS.BILLING_RULE_MANAGE} />,
+            element: <RequireAccess rule={ACCESS.billingRules} />,
             children: [{ path: "/billing-rules", element: <BillingRulesPage /> }],
           },
           {
-            element: <RequirePermission permission={PERMISSIONS.DEPOT_MANAGE} />,
+            element: <RequireAccess rule={ACCESS.depots} />,
             // Tabs: ?tab=history for the change history.
             children: [{ path: "/depots", element: <DepotsPage /> }],
           },
           {
-            element: <RequirePermission permission={PERMISSIONS.ROUTE_MANAGE} />,
+            element: <RequireAccess rule={ACCESS.routes} />,
             // Tabs: ?tab=history for the change history.
             children: [{ path: "/routes", element: <RoutesPage /> }],
           },
           {
-            element: <RequirePermission permission={PERMISSIONS.DA_MANAGE} />,
+            element: <RequireAccess rule={ACCESS.das} />,
             // Tabs: ?tab=history for the change history.
             children: [{ path: "/das", element: <DasPage /> }],
           },
           {
-            element: <RequirePermission permission={PERMISSIONS.CUSTOMER_VIEW} />,
+            element: <RequireAccess rule={ACCESS.customers} />,
             children: [{ path: "/customers", element: <CustomersPage /> }],
           },
           {
-            element: <RequirePermission permission={PERMISSIONS.INVOICE_VIEW} />,
+            element: <RequireAccess rule={ACCESS.invoices} />,
             // Views: ?view=customers|gate-passes (default: the invoice list).
             children: [{ path: "/invoices", element: <InvoicesPage /> }],
           },
           {
-            element: <RequirePermission permission={PERMISSIONS.ROLES_MANAGE} />,
+            element: <RequireAccess rule={ACCESS.roles} />,
             children: [{ path: "/roles", element: <RolesPage /> }],
           },
           {
-            element: <RequirePermission permission={PERMISSIONS.PANEL_USERS_MANAGE} />,
+            element: <RequireAccess rule={ACCESS.panelUsers} />,
             children: [{ path: "/users", element: <UsersPage /> }],
           },
         ],

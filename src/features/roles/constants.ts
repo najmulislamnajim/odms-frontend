@@ -9,16 +9,16 @@ export const ROLE_CODE_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/
 
 /** Readable names for permission groups. A group the panel does not know yet shows its code tidied up. */
 const GROUP_LABELS: Record<string, string> = {
-  roles: "Roles",
-  panel_users: "Panel users",
   da: "DAs",
   depot: "Depots",
+  route: "Routes",
+  customer: "Customers",
+  invoice: "Invoices",
   delivery: "Delivery",
   day_close: "Day close",
   notice: "Notices",
   email: "Email",
   sync: "SAP sync",
-  billing_rule: "Billing rules",
 }
 
 export function groupLabel(group: string): string {
@@ -27,7 +27,7 @@ export function groupLabel(group: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
-/** Short names of a role's permissions for the list, e.g. ["Roles", "SAP sync"], in catalog order. */
+/** Short names of a role's permissions for the list, e.g. ["DAs", "SAP sync"], in catalog order. */
 export function permissionGroups(codes: string[], catalog: PermissionInfo[] | undefined): string[] {
   const groups = catalog
     ? catalog.filter((p) => codes.includes(p.code)).map((p) => p.group)

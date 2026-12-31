@@ -1,13 +1,15 @@
 import { Building2, FileText, LayoutDashboard, Route, Store, Truck, ReceiptText, RefreshCw, ShieldCheck, UsersRound, type LucideIcon } from "lucide-react"
 
-import { PERMISSIONS } from "./permissions"
+import type { PanelUser } from "@/features/auth/types"
+
+import { ACCESS, canAccess, type AccessRule } from "./access"
 
 export interface NavItem {
   label: string
   to: string
   icon: LucideIcon
-  /** Permission from /me needed to see this item. Leave empty for pages everyone can open. */
-  permission?: string
+  /** Who may see this item (same rule as the page's route guard). Leave empty for pages everyone can open. */
+  access?: AccessRule
 }
 
 export interface NavGroup {
@@ -15,7 +17,7 @@ export interface NavGroup {
   items: NavItem[]
 }
 
-/** The sidebar menu. Add a page here and it shows for users who have its permission. */
+/** The sidebar menu. Add a page here and it shows for users who pass its access rule. */
 export const NAVIGATION: NavGroup[] = [
   {
     label: "Quick Access",
@@ -23,22 +25,22 @@ export const NAVIGATION: NavGroup[] = [
   },
   {
     label: "Delivery",
-    items: [{ label: "Invoices", to: "/invoices", icon: FileText, permission: PERMISSIONS.INVOICE_VIEW }],
+    items: [{ label: "Invoices", to: "/invoices", icon: FileText, access: ACCESS.invoices }],
   },
   {
     label: "Management",
     items: [
-      { label: "Depots", to: "/depots", icon: Building2, permission: PERMISSIONS.DEPOT_MANAGE },
-      { label: "Routes", to: "/routes", icon: Route, permission: PERMISSIONS.ROUTE_MANAGE },
-      { label: "DAs", to: "/das", icon: Truck, permission: PERMISSIONS.DA_MANAGE },
-      { label: "Customers", to: "/customers", icon: Store, permission: PERMISSIONS.CUSTOMER_VIEW },
+      { label: "Depots", to: "/depots", icon: Building2, access: ACCESS.depots },
+      { label: "Routes", to: "/routes", icon: Route, access: ACCESS.routes },
+      { label: "DAs", to: "/das", icon: Truck, access: ACCESS.das },
+      { label: "Customers", to: "/customers", icon: Store, access: ACCESS.customers },
     ],
   },
   {
     label: "Users & Access",
     items: [
-      { label: "Panel Users", to: "/users", icon: UsersRound, permission: PERMISSIONS.PANEL_USERS_MANAGE },
-      { label: "Roles", to: "/roles", icon: ShieldCheck, permission: PERMISSIONS.ROLES_MANAGE },
+      { label: "Panel Users", to: "/users", icon: UsersRound, access: ACCESS.panelUsers },
+      { label: "Roles", to: "/roles", icon: ShieldCheck, access: ACCESS.roles },
     ],
   },
   {
@@ -48,21 +50,21 @@ export const NAVIGATION: NavGroup[] = [
         label: "Billing Rules",
         to: "/billing-rules",
         icon: ReceiptText,
-        permission: PERMISSIONS.BILLING_RULE_MANAGE,
+        access: ACCESS.billingRules,
       },
     ],
   },
   {
     label: "System",
-    items: [{ label: "SAP Sync", to: "/sync", icon: RefreshCw, permission: PERMISSIONS.SYNC_RUN }],
+    items: [{ label: "SAP Sync", to: "/sync", icon: RefreshCw, access: ACCESS.sync }],
   },
 ]
 
 /** Menu groups the user may see, with empty groups removed. */
-export function visibleNavigation(permissions: string[] = []): NavGroup[] {
+export function visibleNavigation(me: PanelUser | undefined): NavGroup[] {
   return NAVIGATION.map((group) => ({
     ...group,
-    items: group.items.filter((item) => !item.permission || permissions.includes(item.permission)),
+    items: group.items.filter((item) => !item.access || canAccess(me, item.access)),
   })).filter((group) => group.items.length > 0)
 }
 

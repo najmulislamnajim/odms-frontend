@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Switch } from "@/components/ui/switch"
 import { useMe } from "@/features/auth/hooks"
-import { EMAIL_MAX, SYSTEM_ROLE_CODE } from "@/features/users/constants"
+import { EMAIL_MAX } from "@/features/users/constants"
 import { getErrorMessage } from "@/lib/api-client"
 
 import { DEPOT_CODE_MAX, DEPOT_NAME_MAX, deactivateBlockReason, mapUrl } from "../constants"
@@ -60,7 +60,7 @@ function DepotForm({ depot, onDone }: { depot?: DepotRecord | null; onDone: () =
   const [image, setImage] = useState<ImageChange>({ kind: "keep" })
   // For now only the system admin changes depot photos (user's call); others just see them in the list.
   const { data: me } = useMe()
-  const canEditPhoto = me?.role_code === SYSTEM_ROLE_CODE
+  const canEditPhoto = !!me?.is_system
   const [serverError, setServerError] = useState<string | null>(null)
 
   const schema = useMemo(() => depotFormSchema(isNew), [isNew])

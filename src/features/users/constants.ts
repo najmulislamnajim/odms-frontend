@@ -41,7 +41,7 @@ export function userAccess(user: PanelUserRecord, me: PanelUser | undefined): Us
   const isDepotUser = user.role_code === DEPOT_ROLE_CODE
   const isSystemUser = user.role_code === SYSTEM_ROLE_CODE
   const readOnlyReason =
-    isSystemUser && me?.role_code !== SYSTEM_ROLE_CODE ? "Only a system admin can change a system admin." : null
+    isSystemUser && !me?.is_system ? "Only a system admin can change a system admin." : null
   let roleLockReason: string | null = null
   if (isSelf) roleLockReason = "You cannot change your own role."
   else if (isDepotUser) roleLockReason = "Depot users always have the depot role and their own depot."

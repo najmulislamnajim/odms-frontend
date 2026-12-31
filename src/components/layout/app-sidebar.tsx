@@ -15,10 +15,10 @@ interface AppSidebarProps {
   onNavigate?: () => void
 }
 
-/** Left navigation: logo, then menu groups filtered by the user's permissions. */
+/** Left navigation: logo, then menu groups filtered by the user's access (role, permissions, depots). */
 export function AppSidebar({ collapsed = false, onNavigate }: AppSidebarProps) {
   const { data: me } = useMe()
-  const groups = visibleNavigation(me?.permissions)
+  const groups = visibleNavigation(me)
 
   return (
     <div className="flex h-full flex-col overflow-hidden border-r border-sidebar-border bg-sidebar text-sidebar-foreground">

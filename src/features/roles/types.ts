@@ -2,7 +2,7 @@
 
 /** One permission a role can be given, for the tick boxes on the role form. */
 export interface PermissionInfo {
-  /** e.g. "billing_rule.manage". Matches the backend Permission StrEnum. */
+  /** e.g. "invoice.view". Matches the backend Permission StrEnum. */
   code: string
   label: string
   /** The part of the code before the dot, e.g. "billing_rule". */

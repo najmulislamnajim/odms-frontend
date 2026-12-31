@@ -59,7 +59,8 @@ export function DepotsCard() {
   const navigate = useNavigate()
   // Adding a depot needs a role that sees every depot; others only manage their own.
   const canAdd = !!me?.all_depot_access
-  const canOpenLogins = !!me?.permissions.includes(PERMISSIONS.PANEL_USERS_MANAGE)
+  // Depot logins are panel users, and only the system admin opens Panel Users.
+  const canOpenLogins = !!me?.is_system
   const canOpenRoutes = !!me?.permissions.includes(PERMISSIONS.ROUTE_MANAGE)
   const canOpenDas = !!me?.permissions.includes(PERMISSIONS.DA_MANAGE)
 
